@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { syncShipments } from '@/lib/cosmos-sync';
 import { sql } from '@/lib/db';
 import { isUuid, serverError } from '@/lib/auth';
 
@@ -18,11 +19,23 @@ export async function GET(
   try {
     const { orderId } = await params;
     if (!isUuid(orderId)) return NextResponse.json({ error: 'Order not found' }, { status: 404, headers: NO_STORE });
+    let stale = false;
+    try {
+      const result = await syncShipments(orderId);
+      stale = result.unmatched > 0;
+    } catch {
+      stale = true;
+    }
     const rows = await sql`
-      SELECT id, customer_name, cosmos_status, cosmos_barcode
+      SELECT id, customer_name, cosmos_barcode,
+        CASE WHEN coalesce(lower(trim(cosmos_status)), '') IN ('','pending','en attente','confirmed')
+          THEN CASE WHEN call_status IN ('packed','delivered','returned','confirmed') THEN call_status
+            WHEN call_status = 'rejected' AND cosmos_barcode IS NULL THEN 'cancelled'
+            ELSE cosmos_status END
+          ELSE cosmos_status END AS cosmos_status
       FROM orders WHERE id = ${orderId}::uuid LIMIT 1
     `;
     if (!rows?.length) return NextResponse.json({ error: 'Order not found' }, { status: 404, headers: NO_STORE });
-    return NextResponse.json({ data: rows[0] }, { headers: NO_STORE });
+    return NextResponse.json({ data: rows[0], stale }, { headers: NO_STORE });
   } catch (err) { return serverError('GET /api/orders/[orderId]', err); }
 }

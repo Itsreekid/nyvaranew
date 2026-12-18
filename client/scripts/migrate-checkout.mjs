@@ -32,8 +32,16 @@ try {
     });
   }
   console.log('[checkout migration] order_items.selected_color_id is ready.');
+
+  const reports = await readFile(new URL('./023-monthly-reports.sql', import.meta.url), 'utf8');
+  await sql.begin(async transaction => {
+    await transaction`SET LOCAL lock_timeout = '10s'`;
+    await transaction`SELECT pg_advisory_xact_lock(hashtext('nyvara_monthly_reports'))`;
+    await transaction.unsafe(reports);
+  });
+  console.log('[dashboard migration] Monthly reports are ready.');
 } catch (error) {
-  console.error('[checkout migration] Failed:', error.message);
+  console.error('[startup migration] Failed:', error.message);
   process.exitCode = 1;
 } finally {
   await sql.end({ timeout: 5 });

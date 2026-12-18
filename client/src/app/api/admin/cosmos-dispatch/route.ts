@@ -33,7 +33,6 @@ export async function POST(req: NextRequest) {
         totalAmount: Number(order.total_price),
         quantity: quantity,
         content: formattedContent.slice(0, 255),
-        note: order.private_note ?? undefined,
         source: 'nyvara',
         externalBarcode: order.id,
         options: {
@@ -54,12 +53,16 @@ export async function POST(req: NextRequest) {
       if (res.ok) {
         const { data: delivery } = await res.json();
         
+        if (!delivery?.barcode) {
+          results.push({ id: order.id, success: false, error: 'Code de suivi absent. Vérifiez cet envoi dans Cosmos.' });
+          continue;
+        }
         // Update database with Cosmos details
         await sql`
           UPDATE orders 
           SET cosmos_barcode = ${delivery.barcode},
-              cosmos_label_url = ${delivery.labelUrl},
-              cosmos_label_pdf_url = ${delivery.labelPdfUrl},
+              cosmos_label_url = ${delivery.labelUrl ?? null},
+              cosmos_label_pdf_url = ${delivery.labelPdfUrl ?? null},
               cosmos_status = ${delivery.status || 'to-be-picked'}
           WHERE id = ${order.id}::uuid
         `;

@@ -187,7 +187,18 @@ export default function StockPreparationPage() {
     setIsSubmitting(true);
 
     try {
-      const selectedOrders = orders.filter(o => selectedIds.has(o.id));
+      const selectedOrders = orders.filter(o => selectedIds.has(o.id)).map(order => ({
+        id: order.id,
+        customer_name: order.customer_name,
+        phone: order.phone,
+        address: order.address,
+        city: order.city,
+        total_price: order.total_price,
+        order_items: order.order_items?.map(item => ({
+          quantity: item.quantity,
+          products: { title: item.products?.title },
+        })),
+      }));
       
       const response = await fetch("/api/admin/cosmos-dispatch", {
         method: "POST",

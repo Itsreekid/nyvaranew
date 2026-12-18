@@ -47,7 +47,6 @@ export async function POST(req: NextRequest) {
       totalAmount: Number(body.total_price),
       quantity: Number(body.quantity) || 1,
       content: formattedContent.slice(0, 255),
-      note: body.note ?? undefined,
       source: 'nyvara',
       externalBarcode: body.order_id ?? undefined,
       options: {

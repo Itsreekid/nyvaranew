@@ -34,7 +34,7 @@ export const ROUTE_POLICY: Record<string, Partial<Record<'GET' | 'POST' | 'PUT' 
   '/api/orders/[orderId]':         { GET: 'public' },                              // capability: random order UUID → tracking stage only
   '/api/orders/check-new':         { GET: 'staff' },
   '/api/orders/phone-history':     { POST: 'staff' },
-  '/api/orders/stats':             { GET: 'admin' },
+  '/api/orders/stats':             { GET: 'admin', PUT: 'admin' },
   '/api/order-items':              { POST: 'staff', PATCH: 'staff', DELETE: 'staff' },
   '/api/cosmos/orders':            { GET: 'staff', POST: 'staff', DELETE: 'staff' },
   '/api/cosmos/sync':              { POST: 'staff' },

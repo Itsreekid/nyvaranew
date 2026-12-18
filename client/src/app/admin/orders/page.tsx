@@ -30,6 +30,16 @@ const DELIVERY_STATUS: Record<string, { label: string; cls: string }> = {
   'return-in-transfer': { label: 'Inter-retour',  cls: 'returned'   },
 };
 
+function ShipmentLabel({ order }: { order: OrderWithItems }) {
+  if (!order.cosmos_barcode) return order.call_status === 'confirmed'
+    ? <span className="block text-xs text-amber-800">À envoyer à Cosmos</span> : null;
+  const status = order.cosmos_status || 'pending';
+  const label = DELIVERY_STATUS[status]?.label || status;
+  return <a className="block text-xs underline mb-1" href={`/track/${order.id}`} target="_blank" rel="noopener noreferrer">
+    Cosmos · {label} · {order.cosmos_barcode}
+  </a>;
+}
+
 export interface OrderItem {
   id: string;
   product_id: string;
@@ -56,7 +66,8 @@ export default function AdminOrdersPage() {
   const [loading, setLoading]     = useState(true);
   const [syncing, setSyncing]     = useState(false);
   const [lastSync, setLastSync]   = useState<Date | null>(null);
-  const [countdown, setCountdown] = useState(AUTO_SYNC_INTERVAL / 1000);
+  const [syncWarning, setSyncWarning] = useState('');
+  const syncPending = useRef(false);
   const ordersRef                 = useRef<OrderWithItems[]>([]);
 
   // Tabs: active vs archived
@@ -114,7 +125,8 @@ export default function AdminOrdersPage() {
       });
       if (cosmosRes.ok) {
         const { data: delivery } = await cosmosRes.json();
-        await fetch('/api/orders', {
+        if (!delivery?.barcode) throw new Error('Code de suivi absent. Vérifiez l’envoi dans Cosmos avant de réessayer.');
+        const saved = await fetch('/api/orders', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -126,6 +138,7 @@ export default function AdminOrdersPage() {
             call_status: 'confirmed',
           }),
         });
+        if (!saved.ok) throw new Error('Envoi créé chez Cosmos, suivi non enregistré. Vérifiez le colis ' + delivery.barcode);
         await fetchOrders();
         showAdminSuccess('Commande confirmée et envoyée à Cosmos !');
       } else { showAdminError('Erreur Cosmos: ' + await cosmosRes.text()); }
@@ -238,22 +251,27 @@ export default function AdminOrdersPage() {
 
   // ── Sync active shipments (manual button + on-mount) ──────────────────────
   const syncDeliveryStatus = useCallback(async (silent = false) => {
+    if (syncPending.current) return;
+    syncPending.current = true;
     if (!silent) setSyncing(true);
     let synced = false;
     try {
-      const res = await fetch('/api/cosmos/sync', { method: 'POST' });
+      const res = await fetch(silent ? '/api/cosmos/sync' : '/api/cosmos/sync?force=1', { method: 'POST' });
       const data = await res.json();
       if (res.ok && data.ok) {
         synced = true;
-        setLastSync(new Date());
+        setSyncWarning(data.unmatched ? data.unmatched + ' colis sans mise à jour Cosmos.' : '');
+        if (data.updatedCount) setLastSync(new Date());
       } else {
-        if (!silent) console.warn('[Sync]', data.error || 'Unknown error');
+        setSyncWarning(data.error || 'Synchronisation Cosmos indisponible.');
       }
     } catch (err: any) {
-      if (!silent) showAdminError('Erreur: ' + err.message);
+      setSyncWarning('Connexion à Cosmos impossible.');
+    } finally {
+      syncPending.current = false;
+      if (!silent) setSyncing(false);
     }
     if (!silent || synced) await fetchOrders();
-    if (!silent) setSyncing(false);
   }, [fetchOrders]);
 
   // Trigger fetchOrders when its dependencies change
@@ -266,6 +284,13 @@ export default function AdminOrdersPage() {
     }
   }, [loading, syncDeliveryStatus]);
 
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void syncDeliveryStatus(true);
+    }, AUTO_SYNC_INTERVAL);
+    return () => window.clearInterval(timer);
+  }, [syncDeliveryStatus]);
 
   // ── Selection helpers ──────────────────────────────────────────────────────
   const toggleSelect = (id: string) => {
@@ -318,11 +343,11 @@ export default function AdminOrdersPage() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Commandes</h1>
+          {syncWarning && <span role="status" className="text-sm text-red-700">{syncWarning}</span>}
           {lastSync && (
             <span className="text-sm text-gray-500">
               Sync: {lastSync.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-              <span className="mx-2 hidden sm:inline">·</span>
-              <span className="hidden sm:inline">prochaine dans <strong>{countdown}s</strong></span>
+
             </span>
           )}
         </div>
@@ -436,7 +461,7 @@ export default function AdminOrdersPage() {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {orders.map(order => {
-                const delivery  = DELIVERY_STATUS[order.cosmos_status ?? ''];
+
                 const itemCount = order.order_items?.length ?? 0;
                 const isChecked = selected.has(order.id);
 
@@ -454,6 +479,7 @@ export default function AdminOrdersPage() {
                     <td className="px-4 py-2 font-medium text-gray-900">{order.customer_name}{isAiOrder(order) && <span title="Commande prise par l&apos;assistant IA" className="ml-2 inline-flex items-center rounded-full bg-nyvara-gold/15 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-nyvara-gold">IA</span>}</td>
                     <td className="px-4 py-2 text-gray-600">{order.phone}</td>
                     <td className="px-4 py-2">
+                      <ShipmentLabel order={order} />
                       <StatusDropdown value={order.call_status ?? 'pending'} onChange={newStatus => updateCallStatus(order.id, newStatus)} />
                     </td>
                     <td className="px-4 py-2">
@@ -535,6 +561,7 @@ export default function AdminOrdersPage() {
                       <h3 className="font-bold text-gray-900">{order.customer_name}{isAiOrder(order) && <span title="Commande prise par l&apos;assistant IA" className="ml-2 inline-flex items-center rounded-full bg-nyvara-gold/15 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-nyvara-gold">IA</span>}</h3>
                       <p className="text-sm text-gray-500 font-mono">#{order.id.slice(0, 8)}</p>
                       <p className="text-sm text-gray-600 mt-1">{order.phone}</p>
+                      <ShipmentLabel order={order} />
                     </div>
                   </div>
                   <div className="text-right">
