@@ -2,10 +2,23 @@ node_modules/
 .env
 .env.*
 !.env.example
+# Credentials must never be committed (see client/scripts/check-secrets.mjs)
+*.pem
+*.key
+*.p12
+*.pfx
+service-account*.json
+credentials*.json
+*.dump
+*.sql.gz
 .DS_Store
 
 # Next.js
 .next/
+.next-test/
+.test-db/
+.ai-lab-data/
+.next-lab/
 out/
 build/
 *.tsbuildinfo

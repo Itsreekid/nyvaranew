@@ -1,20 +1,24 @@
 ﻿import { NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { getHomepageSettings } from '@/lib/homepage-settings';
+import { ADMIN_ONLY, authorize, serverError } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
+/** GET: public homepage copy. */
 export async function GET() {
   try {
     const settings = await getHomepageSettings();
     return NextResponse.json(settings);
   } catch (err: any) {
-    console.error('[API /homepage-settings] Error:', err.message);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return serverError('GET /api/homepage-settings', err);
   }
 }
 
+/** PUT: admin only. */
 export async function PUT(request: Request) {
+  const auth = await authorize(ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const {

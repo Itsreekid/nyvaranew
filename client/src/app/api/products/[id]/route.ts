@@ -3,28 +3,36 @@ import { sql } from '@/lib/db';
 import { validatePurchase } from '@/lib/product-availability';
 import type { Product } from '@/types';
 import { MORPHOLOGY_NOT_SPECIFIED, normalizeMorphology } from '@/lib/morphology';
+import { ADMIN_ONLY, authorize, getStaffSession, isUuid, serverError } from '@/lib/auth';
+import { toAdminProduct, toPublicProduct } from '@/lib/public-product';
+import { checkRateLimits, requestIp, RULES, tooManyRequests } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
+/** GET: public product details (explicit field allow-list. Cost data for admins only). */
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
+    if (!isUuid(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     const rows = await sql`
       SELECT p.*, json_build_object('id', c.id, 'name', c.name) AS categories
       FROM products p LEFT JOIN categories c ON c.id = p.category_id
       WHERE p.id = ${id} LIMIT 1
     `;
     if (!rows?.length) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-    return NextResponse.json({ data: rows[0] });
+    const session = await getStaffSession();
+    const shape = session?.role === 'admin' ? toAdminProduct : toPublicProduct;
+    return NextResponse.json({ data: shape(rows[0]) }, { headers: { Vary: 'Cookie' } });
   } catch (err) {
-    console.error('[GET /api/products/:id] Error:', err);
-    return NextResponse.json({ error: String(err) }, { status: 500 });
+    return serverError('GET /api/products/:id', err);
   }
 }
 
-// Verify cart additions against current stock and colors before the browser saves them.
+// Public: verify cart additions against current stock and colors before the browser saves them.
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const limited = await checkRateLimits([[RULES.cartCheck(), requestIp(request)]]);
+    if (limited) return tooManyRequests(limited);
     const { id } = await params;
     const selections = await request.json();
     if (!Array.isArray(selections) || selections.length === 0
@@ -47,9 +55,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
 import { generateProductEmbedding } from '@/lib/embeddings';
 
+/** PATCH: admin only. */
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await authorize(ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
   try {
     const { id } = await params;
+    if (!isUuid(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     const b = await req.json();
     const morphology = normalizeMorphology(b);
 
@@ -77,16 +89,21 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         embedding = COALESCE(${embeddingStr}, embedding)
       WHERE id = ${id} RETURNING *
     `;
-    return NextResponse.json({ data: rows[0] });
+    return NextResponse.json({ data: rows[0] ? toAdminProduct(rows[0]) : rows[0] }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (err) {
+    // Admin-only: keep the database message so the product form can show it.
     console.error('[PATCH /api/products/:id] Error:', err);
     return NextResponse.json({ error: String(err) }, { status: 500 });
   }
 }
 
+/** DELETE: admin only. */
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await authorize(ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
   try {
     const { id } = await params;
+    if (!isUuid(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     await sql`DELETE FROM products WHERE id = ${id}`;
     return NextResponse.json({ success: true });
   } catch (err) {

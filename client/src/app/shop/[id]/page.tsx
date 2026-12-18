@@ -3,6 +3,9 @@ import type { Metadata } from 'next';
 import ProductDetail from './ProductDetail';
 import type { Product } from '@/types';
 import { sql } from '@/lib/db';
+import { toPublicProduct } from '@/lib/public-product';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const revalidate = 0;
 
@@ -13,6 +16,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
+  if (!UUID.test(id)) return { title: 'Produit — NYVARA' };
   const rows = await sql`SELECT title, description FROM products WHERE id = ${id} LIMIT 1`;
   const data = rows[0] as any;
   return {
@@ -25,6 +29,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const { id } = await params;
   const { color } = await searchParams;
   const initialColorId = typeof color === 'string' ? color : undefined;
+  if (!UUID.test(id)) notFound();
 
   const [productRows, galleryRows] = await Promise.all([
     sql`
@@ -112,7 +117,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
   }
 
   const gallery: { id: string; image_url: string }[] = galleryRows as any[];
-  const related: Product[] = relatedRows as unknown as Product[];
+  // Only allow-listed fields are serialized to the browser (no cost_price, embedding…).
+  const related: Product[] = relatedRows.map(row => toPublicProduct(row)) as unknown as Product[];
+  const publicProduct = toPublicProduct(product) as unknown as Product;
 
-  return <ProductDetail key={`${id}:${initialColorId ?? ''}`} product={product as Product} gallery={gallery} related={related} initialColorId={initialColorId} />;
+  return <ProductDetail key={`${id}:${initialColorId ?? ''}`} product={publicProduct} gallery={gallery} related={related} initialColorId={initialColorId} />;
 }

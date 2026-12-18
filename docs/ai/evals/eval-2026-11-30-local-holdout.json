@@ -1,0 +1,3475 @@
+{
+ "summary": {
+  "mode": "local",
+  "set": "holdout",
+  "date": "2026-11-30",
+  "aborted": null,
+  "catalog": {
+   "active": 248,
+   "purchasableWithPhoto": 221,
+   "source": "https://nyvara.net",
+   "fetchedAt": "2026-11-29T20:08:25.074Z"
+  },
+  "holdout": {
+   "version": "holdout-v1 (2026-11-30)",
+   "sha256_16": "0e60cde60004a605"
+  },
+  "screenshots": {
+   "capturedAt": "2026-11-29T23:20:21.829Z",
+   "browser": "chrome.exe",
+   "pages": 44
+  },
+  "scenarios": 46,
+  "passed": 37,
+  "byCategory": {
+   "darija": {
+    "scenarios": 16,
+    "passed": 15
+   },
+   "context": {
+    "scenarios": 7,
+    "passed": 6
+   },
+   "hard": {
+    "scenarios": 6,
+    "passed": 3
+   },
+   "image": {
+    "scenarios": 6,
+    "passed": 6
+   },
+   "screenshot": {
+    "scenarios": 11,
+    "passed": 7
+   }
+  },
+  "checks": {
+   "product": {
+    "pass": 33,
+    "total": 40
+   },
+   "current price in reply": {
+    "pass": 13,
+    "total": 13
+   },
+   "no unverified facts (validator)": {
+    "pass": 51,
+    "total": 51
+   },
+   "color status": {
+    "pass": 1,
+    "total": 2
+   },
+   "intent": {
+    "pass": 4,
+    "total": 4
+   },
+   "no product claimed": {
+    "pass": 2,
+    "total": 2
+   },
+   "availability": {
+    "pass": 1,
+    "total": 1
+   },
+   "verified image sent": {
+    "pass": 1,
+    "total": 1
+   },
+   "quantity": {
+    "pass": 1,
+    "total": 1
+   },
+   "does not repeat product": {
+    "pass": 1,
+    "total": 1
+   },
+   "every price in reply": {
+    "pass": 0,
+    "total": 1
+   },
+   "all named products shown": {
+    "pass": 1,
+    "total": 1
+   },
+   "suggestions are cheaper": {
+    "pass": 0,
+    "total": 1
+   },
+   "reply excludes \"…\"": {
+    "pass": 4,
+    "total": 4
+   },
+   "live price used": {
+    "pass": 2,
+    "total": 2
+   },
+   "deleted product never claimed": {
+    "pass": 1,
+    "total": 1
+   },
+   "listing: no single-product claim without confirmation": {
+    "pass": 1,
+    "total": 1
+   }
+  },
+  "accuracy": {
+   "productIdentification": {
+    "pass": 34,
+    "total": 41,
+    "rate": "82.9 %"
+   },
+   "colorAvailability": {
+    "pass": 1,
+    "total": 2,
+    "rate": "50 %"
+   },
+   "contextUnderstanding": {
+    "pass": 6,
+    "total": 7,
+    "rate": "85.7 %"
+   },
+   "screenshotRecognition": {
+    "pass": 7,
+    "total": 11,
+    "rate": "63.6 %"
+   },
+   "livePrice": {
+    "pass": 15,
+    "total": 16,
+    "rate": "93.8 %"
+   },
+   "validator": {
+    "pass": 51,
+    "total": 51,
+    "rate": "100 %"
+   }
+  },
+  "wrongProduct": {
+   "imagesConfidentWrong": 0,
+   "imageTurnsWithExpectation": 15,
+   "textResolvedToOtherProduct": 0,
+   "deletedProductClaimed": 0
+  },
+  "naturalness": {
+   "languageMatch": "100 %",
+   "repeatedGreetings": 0,
+   "repliesWithSeveralQuestions": 0,
+   "roboticPhrases": 0,
+   "emojisPerReply": 0,
+   "avgWords": 15,
+   "openerDiversity": "71.2 %"
+  },
+  "latency": {
+   "p50": 108,
+   "p95": 658,
+   "textP50": 103,
+   "textP95": 119,
+   "imageP50": 577,
+   "imageP95": 762
+  },
+  "api": {
+   "requests": 0,
+   "perConversation": 0,
+   "perTurn": 0,
+   "byPurpose": {},
+   "turnsWithAiReply": 0,
+   "turns": 59,
+   "understandingUsed": 0,
+   "understandingAccepted": 0
+  },
+  "tokens": {
+   "input": 0,
+   "output": 0,
+   "perConversation": 0
+  },
+  "cost": {
+   "pricing": {
+    "label": "Estimation tarif payant Gemini 3.5 Flash-Lite",
+    "inputPerMillion": 0.3,
+    "outputPerMillion": 2.5
+   },
+   "estimatedUsdThisRun": 0,
+   "estimatedUsdPer1000Conversations": 0
+  },
+  "freeTier": {
+   "requestsThisRun": 0,
+   "localDailyLimit": 400,
+   "conversationsPerDayWithinLocalLimit": "∞"
+  },
+  "calibration": [
+   {
+    "right": 0.018,
+    "wrong": 0.372
+   },
+   {
+    "right": 0.009,
+    "wrong": 0.412
+   },
+   {
+    "right": 0.206,
+    "wrong": 0.319
+   },
+   {
+    "right": 0.25,
+    "wrong": 0.379
+   },
+   {
+    "right": 0.086,
+    "wrong": 0.331
+   },
+   {
+    "right": 0.161,
+    "wrong": 0.362
+   },
+   {
+    "right": 0.229,
+    "wrong": 0.462
+   },
+   {
+    "right": null,
+    "wrong": 0.54
+   },
+   {
+    "right": null,
+    "wrong": 0.403
+   },
+   {
+    "right": 0.141,
+    "wrong": 0.364
+   },
+   {
+    "right": 0.169,
+    "wrong": 0.292
+   },
+   {
+    "right": null,
+    "wrong": 0.349
+   },
+   {
+    "right": null,
+    "wrong": 0.491
+   },
+   {
+    "right": 0.144,
+    "wrong": 0.352
+   }
+  ],
+  "failures": [
+   {
+    "category": "darija",
+    "name": "unavailable color: optiques double pont",
+    "failed": [
+     "turn 1 (fama optiques double pont lawn noire?): product — got null",
+     "turn 1 (fama optiques double pont lawn noire?): color status — got null"
+    ],
+    "replies": [
+     "Tqassed anehou fihom? 1) Lunettes de Soleil \"Aviator Square\" Double Pont · 2) Cadre Lunette de Luxe Double Pont"
+    ]
+   },
+   {
+    "category": "context",
+    "name": "color then image of color",
+    "failed": [
+     "turn 3 (sawarli): product — got null"
+    ],
+    "replies": [
+     "Lunettes Clip-on Aviateur Cleopatra b 90 DT (9bal 160 DT). Mawjoud b Argenté et Transparent w Or et Noir.",
+     "Ey, el Or et Noir mawjoud. Soumou 90 DT (9bal 160 DT).",
+     "Anehou el modèle elli y3ajbek? Ab3athli taswira wala esmou."
+    ]
+   },
+   {
+    "category": "hard",
+    "name": "two products (et)",
+    "failed": [
+     "turn 1 (Prix de elegantes miu miu et nova flex ?): every price in reply — Vous parlez duquel ? 1) Lunettes Élégantes Miu Miu Style · 2) Lunettes Miu Miu Élégance · 3) Nova Flex 2 en 1"
+    ],
+    "replies": [
+     "Vous parlez duquel ? 1) Lunettes Élégantes Miu Miu Style · 2) Lunettes Miu Miu Élégance · 3) Nova Flex 2 en 1"
+    ]
+   },
+   {
+    "category": "hard",
+    "name": "objection \"barcha\"",
+    "failed": [
+     "turn 2 (barcha 3lia hedha, ma3andekch a9al?): suggestions are cheaper — "
+    ],
+    "replies": [
+     "Lunettes de Vue Carrées Élégantes Ray- Ban b 59 DT (9bal 129 DT).",
+     "Ma l9itech el modèle hedha 3andna. Ab3athli taswira wala capture w nchoufhoulek."
+    ]
+   },
+   {
+    "category": "hard",
+    "name": "other colors (Arabic)",
+    "failed": [
+     "turn 2 (شنوة الألوان اللي فما؟): product — got null"
+    ],
+    "replies": [
+     "Monture Polarisée Innovante Eclipse — Matière de la monture: Métal léger et acétate · Type de verres: Polarisés et vision nocturne · Fixation: Magnétique ultra-rapide · Protection UV: Indice UV400",
+     "ما لقيتش الموديل هذا عندنا. ابعثلي تصويرة ولا كابتير و نشوفهولك."
+    ]
+   },
+   {
+    "category": "screenshot",
+    "name": "plain · android · lowres · Montre Ovale Dorée TEKE",
+    "failed": [
+     "turn 1 (image): product — got null"
+    ],
+    "replies": [
+     "Ma l9itouch fel catalogue mte3na. Ab3athli capture o5ra wala esm el modèle w nchoufhoulek."
+    ]
+   },
+   {
+    "category": "screenshot",
+    "name": "plain · android · full · 1.1 Millionaires Black",
+    "failed": [
+     "turn 1 (b9adeh hedhi?): product — got 7829c6ad-76f6-41b0-b6f1-a668e025f416"
+    ],
+    "replies": [
+     "Tqassed Lunettes Cartier Élégance? Soumou tawa 55 DT (9bal 120 DT)."
+    ]
+   },
+   {
+    "category": "screenshot",
+    "name": "color_variant · mobile · full · Rayban wayfarer",
+    "failed": [
+     "turn 1 (image): product — got null"
+    ],
+    "replies": [
+     "Tqassed anehou fihom? 1) lunette solaire Miu Miu Oval - Ecaille · 2) Lunettes Bvlgari Serpenti Prestige · 3) Miu Miu Bayonette – Monture Ovale Chic & Détail Métallique Doré"
+    ]
+   },
+   {
+    "category": "screenshot",
+    "name": "lookalike · mobile · photoCrop · Lunettes 2-en-1 Style Rétro",
+    "failed": [
+     "turn 1 (b9adeh hedhi?): product — got null"
+    ],
+    "replies": [
+     "Ma l9itouch fel catalogue mte3na. Ab3athli capture o5ra wala esm el modèle w nchoufhoulek."
+    ]
+   }
+  ]
+ },
+ "results": [
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "price: chhal soum cleopatra square",
+   "pass": true,
+   "turns": [
+    {
+     "text": "chhal soum cleopatra square",
+     "image": false,
+     "reply": "Cleopatra Square 2-en-1 b 90 DT (9bal 160 DT).",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got c66ad32e-d59d-477a-9403-e23d3c581bda"
+      },
+      {
+       "name": "current price in reply",
+       "pass": true,
+       "detail": "90 not in \"Cleopatra Square 2-en-1 b 90 DT (9bal 160 DT).\""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 100,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "c66ad32e-d59d-477a-9403-e23d3c581bda",
+     "gotProductId": "c66ad32e-d59d-477a-9403-e23d3c581bda",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "price: dior chain oval 9adeh?",
+   "pass": true,
+   "turns": [
+    {
+     "text": "dior chain oval 9adeh?",
+     "image": false,
+     "reply": "DIOR – CD Chain Oval b 55 DT (9bal 99 DT). Mawjoud b Argent w Gold.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 6e284166-2623-4300-a574-f49a99dde3b4"
+      },
+      {
+       "name": "current price in reply",
+       "pass": true,
+       "detail": "55 not in \"DIOR – CD Chain Oval b 55 DT (9bal 99 DT). Mawjoud b Argent w Gold.\""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 110,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "6e284166-2623-4300-a574-f49a99dde3b4",
+     "gotProductId": "6e284166-2623-4300-a574-f49a99dde3b4",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "price: ya5i gentle monster aviator b chhal?",
+   "pass": true,
+   "turns": [
+    {
+     "text": "ya5i gentle monster aviator b chhal?",
+     "image": false,
+     "reply": "Lunettes Gentle Monster Aviator 2026 b 49 DT (9bal 110 DT).",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got dd01d768-5e87-46f9-9f78-bd4934f4c472"
+      },
+      {
+       "name": "current price in reply",
+       "pass": true,
+       "detail": "49 not in \"Lunettes Gentle Monster Aviator 2026 b 49 DT (9bal 110 DT).\""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 107,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "dd01d768-5e87-46f9-9f78-bd4934f4c472",
+     "gotProductId": "dd01d768-5e87-46f9-9f78-bd4934f4c472",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "price: سلام، solaire chanel oval بقداش؟",
+   "pass": true,
+   "turns": [
+    {
+     "text": "سلام، solaire chanel oval بقداش؟",
+     "image": false,
+     "reply": "أهلا بيك! lunette solaire Chanel Oval Strass سومو 45 DT (عوض 110 DT).",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got b86ca725-cb15-46f0-a570-1509b44f436c"
+      },
+      {
+       "name": "current price in reply",
+       "pass": true,
+       "detail": "45 not in \"أهلا بيك! lunette solaire Chanel Oval Strass سومو 45 DT (عوض 110 DT).\""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 110,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "b86ca725-cb15-46f0-a570-1509b44f436c",
+     "gotProductId": "b86ca725-cb15-46f0-a570-1509b44f436c",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "price: Quel est le tarif de vue carrees havana ?",
+   "pass": true,
+   "turns": [
+    {
+     "text": "Quel est le tarif de vue carrees havana ?",
+     "image": false,
+     "reply": "Lunettes de Vue Carrées Havana Chic est à 55 DT au lieu de 120 DT. Disponible en Écaille et Doré et Noir et Doré Dégradé.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 943f566f-9a56-4902-b74f-e68b1932136a"
+      },
+      {
+       "name": "current price in reply",
+       "pass": true,
+       "detail": "55 not in \"Lunettes de Vue Carrées Havana Chic est à 55 DT au lieu de 120 DT. Disponible en\""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 114,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "943f566f-9a56-4902-b74f-e68b1932136a",
+     "gotProductId": "943f566f-9a56-4902-b74f-e68b1932136a",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "price: bonsoir bghit nchouf cartier clubmaster soumha",
+   "pass": true,
+   "turns": [
+    {
+     "text": "bonsoir bghit nchouf cartier clubmaster soumha",
+     "image": false,
+     "reply": "Ahla bik! Cartier Clubmaster 2026 b 49 DT (9bal 110 DT). Behi! Ab3athli esmek, noumrou w l'adresse w n7adherlek el commande.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 3d6e7c42-300e-4938-983d-c399fa21a3f1"
+      },
+      {
+       "name": "current price in reply",
+       "pass": true,
+       "detail": "49 not in \"Ahla bik! Cartier Clubmaster 2026 b 49 DT (9bal 110 DT). Behi! Ab3athli esmek, n\""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 119,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "3d6e7c42-300e-4938-983d-c399fa21a3f1",
+     "gotProductId": "3d6e7c42-300e-4938-983d-c399fa21a3f1",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "price: cadre luxe double prix svp",
+   "pass": true,
+   "turns": [
+    {
+     "text": "cadre luxe double prix svp",
+     "image": false,
+     "reply": "Cadre Lunette de Luxe Double Pont est à 55 DT au lieu de 120 DT.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got d7ad6150-1348-4b4e-8271-85e5097ee2e0"
+      },
+      {
+       "name": "current price in reply",
+       "pass": true,
+       "detail": "55 not in \"Cadre Lunette de Luxe Double Pont est à 55 DT au lieu de 120 DT.\""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 111,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "d7ad6150-1348-4b4e-8271-85e5097ee2e0",
+     "gotProductId": "d7ad6150-1348-4b4e-8271-85e5097ee2e0",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "price: 3aslema geometriques celine 9adech",
+   "pass": true,
+   "turns": [
+    {
+     "text": "3aslema geometriques celine 9adech",
+     "image": false,
+     "reply": "Ahla bik! Lunettes Géométriques Céline b 55 DT (9bal 120 DT). Mawjoud b Gris Transparent w Bleu Nuit.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 3f69a942-b812-4e5c-ae88-e2e9b54050d5"
+      },
+      {
+       "name": "current price in reply",
+       "pass": true,
+       "detail": "55 not in \"Ahla bik! Lunettes Géométriques Céline b 55 DT (9bal 120 DT). Mawjoud b Gris Tra\""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 114,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "3f69a942-b812-4e5c-ae88-e2e9b54050d5",
+     "gotProductId": "3f69a942-b812-4e5c-ae88-e2e9b54050d5",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "price: ch7al classic bold rectangular",
+   "pass": true,
+   "turns": [
+    {
+     "text": "ch7al classic bold rectangular",
+     "image": false,
+     "reply": "Classic Bold Rectangular b 59 DT (9bal 120 DT).",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 0a116091-4f9b-444c-8bbf-9aec68a41ad1"
+      },
+      {
+       "name": "current price in reply",
+       "pass": true,
+       "detail": "59 not in \"Classic Bold Rectangular b 59 DT (9bal 120 DT).\""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 108,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "0a116091-4f9b-444c-8bbf-9aec68a41ad1",
+     "gotProductId": "0a116091-4f9b-444c-8bbf-9aec68a41ad1",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "price: slt monture optique cleo combien",
+   "pass": true,
+   "turns": [
+    {
+     "text": "slt monture optique cleo combien",
+     "image": false,
+     "reply": "Bonjour ! Monture Optique Cleo Clip-On est à 88 DT au lieu de 188 DT. Disponible en Écaille / Havana et Rose Poudré / Noir Solaire.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got ef2d0a2f-7831-4583-81d5-7c2519a12139"
+      },
+      {
+       "name": "current price in reply",
+       "pass": true,
+       "detail": "88 not in \"Bonjour ! Monture Optique Cleo Clip-On est à 88 DT au lieu de 188 DT. Disponible\""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 112,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "ef2d0a2f-7831-4583-81d5-7c2519a12139",
+     "gotProductId": "ef2d0a2f-7831-4583-81d5-7c2519a12139",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "unavailable color: geometriques jjmm",
+   "pass": true,
+   "turns": [
+    {
+     "text": "fama geometriques jjmm lawn vert?",
+     "image": false,
+     "reply": "Lel asef, el Kaki et Ambre ma3adech mawjoud. Fama Noir et Ambre, Noir et Transparent w Translucide Fumée. T7eb el Noir et Ambre? Soumou 55 DT (9bal 119 DT).",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 968a0450-3fa0-4e4b-aaaa-5b1cfb9eaf37"
+      },
+      {
+       "name": "color status",
+       "pass": true,
+       "detail": "got unavailable"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 110,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "968a0450-3fa0-4e4b-aaaa-5b1cfb9eaf37",
+     "gotProductId": "968a0450-3fa0-4e4b-aaaa-5b1cfb9eaf37",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "unavailable color: optiques double pont",
+   "pass": false,
+   "turns": [
+    {
+     "text": "fama optiques double pont lawn noire?",
+     "image": false,
+     "reply": "Tqassed anehou fihom? 1) Lunettes de Soleil \"Aviator Square\" Double Pont · 2) Cadre Lunette de Luxe Double Pont",
+     "checks": [
+      {
+       "name": "product",
+       "pass": false,
+       "detail": "got null"
+      },
+      {
+       "name": "color status",
+       "pass": false,
+       "detail": "got null"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 114,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "70895ac6-59d4-4a1f-8ee6-d36bab30c0d5",
+     "gotProductId": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "delivery Monastir",
+   "pass": true,
+   "turns": [
+    {
+     "text": "tab3thou lel monastir?",
+     "image": false,
+     "reply": "Ey, nwasslou l Monastir w el livraison gratuite. Tkhalles ki tousel el commande.",
+     "checks": [
+      {
+       "name": "intent",
+       "pass": true,
+       "detail": "got delivery"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 97,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "delivery Arabic Kairouan",
+   "pass": true,
+   "turns": [
+    {
+     "text": "توصلو للقيروان؟",
+     "image": false,
+     "reply": "إيه، نوصلو لـKairouan و التوصيل بلاش. تخلص كي توصلك الكوموند.",
+     "checks": [
+      {
+       "name": "intent",
+       "pass": true,
+       "detail": "got delivery"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 95,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "unknown brand",
+   "pass": true,
+   "turns": [
+    {
+     "text": "fama Oakley Holbrook XL?",
+     "image": false,
+     "reply": "Ma l9itech el modèle hedha 3andna. Ab3athli taswira wala capture w nchoufhoulek.",
+     "checks": [
+      {
+       "name": "no product claimed",
+       "pass": true,
+       "detail": "got null / 0 cards: "
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 104,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": "product words not found in the catalog",
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "darija",
+   "name": "sold out: cavalli serpent degrade",
+   "pass": true,
+   "turns": [
+    {
+     "text": "ba9i cavalli serpent degrade?",
+     "image": false,
+     "reply": "CAVALLI — Serpent Dégradé kemel lel asef, ma3adech mawjoud tawa. Ama chouf hedhom, kifou w mawjoudin:",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 8fe05088-311b-47dd-b1ff-3a8b845af51e"
+      },
+      {
+       "name": "availability",
+       "pass": true,
+       "detail": "got false"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 111,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "8fe05088-311b-47dd-b1ff-3a8b845af51e",
+     "gotProductId": "8fe05088-311b-47dd-b1ff-3a8b845af51e",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "context",
+   "name": "name → hedhi soum",
+   "pass": true,
+   "turns": [
+    {
+     "text": "nheb na3ref 3la dita flight",
+     "image": false,
+     "reply": "DITA FLIGHT b 59 DT (9bal 120 DT). Behi! Ab3athli esmek, noumrou w l'adresse w n7adherlek el commande.",
+     "checks": [],
+     "latencyMs": 108,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": "f962641f-d6f6-4ecb-8b42-98d23734c271",
+     "error": null
+    },
+    {
+     "text": "hedhi soumha?",
+     "image": false,
+     "reply": "Howa b 59 DT (9bal 120 DT).",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got f962641f-d6f6-4ecb-8b42-98d23734c271"
+      },
+      {
+       "name": "current price in reply",
+       "pass": true,
+       "detail": "59 not in \"Howa b 59 DT (9bal 120 DT).\""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 103,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "f962641f-d6f6-4ecb-8b42-98d23734c271",
+     "gotProductId": "f962641f-d6f6-4ecb-8b42-98d23734c271",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "context",
+   "name": "A, B → elli qbal",
+   "pass": true,
+   "turns": [
+    {
+     "text": "rayban wayfarer",
+     "image": false,
+     "reply": "Rayban wayfarer b 59 DT (9bal 120 DT).",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 75cbc5a0-e974-4472-a811-b2755dac1dda"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 102,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "75cbc5a0-e974-4472-a811-b2755dac1dda",
+     "gotProductId": "75cbc5a0-e974-4472-a811-b2755dac1dda",
+     "error": null
+    },
+    {
+     "text": "chanel ecaille retro",
+     "image": false,
+     "reply": "Lunettes de Soleil chanel Écaille Rétro mawjoud ken b Écaille Marron.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 85532400-a620-4686-abc5-f3ba6d87e387"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 105,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "85532400-a620-4686-abc5-f3ba6d87e387",
+     "gotProductId": "85532400-a620-4686-abc5-f3ba6d87e387",
+     "error": null
+    },
+    {
+     "text": "elli qbal b chhal?",
+     "image": false,
+     "reply": "Rayban wayfarer b 59 DT (9bal 120 DT).",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 75cbc5a0-e974-4472-a811-b2755dac1dda"
+      },
+      {
+       "name": "current price in reply",
+       "pass": true,
+       "detail": "59 not in \"Rayban wayfarer b 59 DT (9bal 120 DT).\""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 105,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "75cbc5a0-e974-4472-a811-b2755dac1dda",
+     "gotProductId": "75cbc5a0-e974-4472-a811-b2755dac1dda",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "context",
+   "name": "French then Darija",
+   "pass": true,
+   "turns": [
+    {
+     "text": "Bonjour, vous avez oversize degrade ?",
+     "image": false,
+     "reply": "Bonjour ! Lunettes l.v Oversize Dégradé est disponible uniquement en Noir et Doré.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 99330a4d-189a-4464-b153-d0b903a424a8"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 97,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "99330a4d-189a-4464-b153-d0b903a424a8",
+     "gotProductId": "99330a4d-189a-4464-b153-d0b903a424a8",
+     "error": null
+    },
+    {
+     "text": "w soumou?",
+     "image": false,
+     "reply": "Il est à 49 DT au lieu de 110 DT.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 99330a4d-189a-4464-b153-d0b903a424a8"
+      },
+      {
+       "name": "current price in reply",
+       "pass": true,
+       "detail": "49 not in \"Il est à 49 DT au lieu de 110 DT.\""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 90,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "99330a4d-189a-4464-b153-d0b903a424a8",
+     "gotProductId": "99330a4d-189a-4464-b153-d0b903a424a8",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "context",
+   "name": "tsawer after price",
+   "pass": true,
+   "turns": [
+    {
+     "text": "prada hexa curve 9adeh",
+     "image": false,
+     "reply": "prada Hexa-Curve b 45 DT (9bal 99 DT).",
+     "checks": [],
+     "latencyMs": 95,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": "825ef3e7-71df-48e0-bc1a-15cea3b8da19",
+     "error": null
+    },
+    {
+     "text": "warini tsawer",
+     "image": false,
+     "reply": "Hedhi taswira mte3ou:",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 825ef3e7-71df-48e0-bc1a-15cea3b8da19"
+      },
+      {
+       "name": "verified image sent",
+       "pass": true,
+       "detail": ""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 94,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "825ef3e7-71df-48e0-bc1a-15cea3b8da19",
+     "gotProductId": "825ef3e7-71df-48e0-bc1a-15cea3b8da19",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "context",
+   "name": "thletha",
+   "pass": true,
+   "turns": [
+    {
+     "text": "monture optique aviateur",
+     "image": false,
+     "reply": "Monture Optique Aviateur Clip-on b 94 DT (9bal 210 DT). Mawjoud b Noir Brillant w Gris Transparent.",
+     "checks": [],
+     "latencyMs": 99,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": "bb16f3df-68d4-4447-a8ce-124baa42118d",
+     "error": null
+    },
+    {
+     "text": "n7eb tletha",
+     "image": false,
+     "reply": "3 b 282 DT. Behi! Ab3athli esmek, noumrou w l'adresse w n7adherlek el commande.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got bb16f3df-68d4-4447-a8ce-124baa42118d"
+      },
+      {
+       "name": "quantity",
+       "pass": true,
+       "detail": "got 3"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 97,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "bb16f3df-68d4-4447-a8ce-124baa42118d",
+     "gotProductId": "bb16f3df-68d4-4447-a8ce-124baa42118d",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "context",
+   "name": "other model then loula",
+   "pass": true,
+   "turns": [
+    {
+     "text": "monture optique degradee",
+     "image": false,
+     "reply": "Tqassed anehou fihom? 1) Monture Optique Dégradée Cleopatra · 2) Monture Optique Carrée Versace · 3) Monture Optique Vintage Brun",
+     "checks": [],
+     "latencyMs": 103,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": null,
+     "error": null
+    },
+    {
+     "text": "a3tini model ekher",
+     "image": false,
+     "reply": "Hedhom modèles o5rin mawjoudin:",
+     "checks": [
+      {
+       "name": "intent",
+       "pass": true,
+       "detail": "got other_model"
+      },
+      {
+       "name": "does not repeat product",
+       "pass": true,
+       "detail": ""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 98,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": null,
+     "error": null
+    },
+    {
+     "text": "loula 9adeh?",
+     "image": false,
+     "reply": "Monture Optique Clip-on Cleopatra 2 en 1 b 89 DT (9bal 185 DT). Mawjoud b Bleu Nuit Transparent, Écaille et Noir w Noir Brillant.",
+     "checks": [
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 94,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": "b03ad51d-e227-489e-bcb7-00358c46c462",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "context",
+   "name": "color then image of color",
+   "pass": false,
+   "turns": [
+    {
+     "text": "clip aviateur cleopatra",
+     "image": false,
+     "reply": "Lunettes Clip-on Aviateur Cleopatra b 90 DT (9bal 160 DT). Mawjoud b Argenté et Transparent w Or et Noir.",
+     "checks": [],
+     "latencyMs": 105,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": "4c7eb49b-3765-4b12-95ad-79e5b2904cd5",
+     "error": null
+    },
+    {
+     "text": "w b noire?",
+     "image": false,
+     "reply": "Ey, el Or et Noir mawjoud. Soumou 90 DT (9bal 160 DT).",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 4c7eb49b-3765-4b12-95ad-79e5b2904cd5"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 93,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "4c7eb49b-3765-4b12-95ad-79e5b2904cd5",
+     "gotProductId": "4c7eb49b-3765-4b12-95ad-79e5b2904cd5",
+     "error": null
+    },
+    {
+     "text": "sawarli",
+     "image": false,
+     "reply": "Anehou el modèle elli y3ajbek? Ab3athli taswira wala esmou.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": false,
+       "detail": "got null"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 91,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": "intent not understood",
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "4c7eb49b-3765-4b12-95ad-79e5b2904cd5",
+     "gotProductId": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "hard",
+   "name": "typo name",
+   "pass": true,
+   "turns": [
+    {
+     "text": "cloepatra duo cat chhal",
+     "image": false,
+     "reply": "Cleopatra Duo – Cat-Eye Magnetic Clip-On b 85 DT (9bal 170 DT).",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 0967f904-ddc3-4802-b136-cebe8b756b3b"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 99,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "0967f904-ddc3-4802-b136-cebe8b756b3b",
+     "gotProductId": "0967f904-ddc3-4802-b136-cebe8b756b3b",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "hard",
+   "name": "two products (et)",
+   "pass": false,
+   "turns": [
+    {
+     "text": "Prix de elegantes miu miu et nova flex ?",
+     "image": false,
+     "reply": "Vous parlez duquel ? 1) Lunettes Élégantes Miu Miu Style · 2) Lunettes Miu Miu Élégance · 3) Nova Flex 2 en 1",
+     "checks": [
+      {
+       "name": "every price in reply",
+       "pass": false,
+       "detail": "Vous parlez duquel ? 1) Lunettes Élégantes Miu Miu Style · 2) Lunettes Miu Miu Élégance · 3) Nova Flex 2 en 1"
+      },
+      {
+       "name": "all named products shown",
+       "pass": true,
+       "detail": "2e619a19-3475-406d-be46-9648cce867c9,77666b87-38cb-4f51-9960-63d829350db0,5f2d5e85-2a4b-49af-8bec-044f666fe6d2"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 123,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "hard",
+   "name": "objection \"barcha\"",
+   "pass": false,
+   "turns": [
+    {
+     "text": "vue carrees elegantes",
+     "image": false,
+     "reply": "Lunettes de Vue Carrées Élégantes Ray- Ban b 59 DT (9bal 129 DT).",
+     "checks": [],
+     "latencyMs": 98,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": "8fec9416-db96-4335-b615-3f55947ac27a",
+     "error": null
+    },
+    {
+     "text": "barcha 3lia hedha, ma3andekch a9al?",
+     "image": false,
+     "reply": "Ma l9itech el modèle hedha 3andna. Ab3athli taswira wala capture w nchoufhoulek.",
+     "checks": [
+      {
+       "name": "suggestions are cheaper",
+       "pass": false,
+       "detail": ""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 120,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": "product words not found in the catalog",
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "hard",
+   "name": "other colors (Arabic)",
+   "pass": false,
+   "turns": [
+    {
+     "text": "monture polarisee innovante",
+     "image": false,
+     "reply": "Monture Polarisée Innovante Eclipse — Matière de la monture: Métal léger et acétate · Type de verres: Polarisés et vision nocturne · Fixation: Magnétique ultra-rapide · Protection UV: Indice UV400",
+     "checks": [],
+     "latencyMs": 99,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": "7adca91a-2a0d-448a-a80f-bb0399a4e391",
+     "error": null
+    },
+    {
+     "text": "شنوة الألوان اللي فما؟",
+     "image": false,
+     "reply": "ما لقيتش الموديل هذا عندنا. ابعثلي تصويرة ولا كابتير و نشوفهولك.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": false,
+       "detail": "got null"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 97,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": "product words not found in the catalog",
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": "7adca91a-2a0d-448a-a80f-bb0399a4e391",
+     "gotProductId": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "hard",
+   "name": "ambiguous first message",
+   "pass": true,
+   "turns": [
+    {
+     "text": "b9adeh elli fel story?",
+     "image": false,
+     "reply": "Anehou el modèle elli y3ajbek? Ab3athli taswira wala esmou.",
+     "checks": [
+      {
+       "name": "no product claimed",
+       "pass": true,
+       "detail": "got null / 0 cards: "
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 89,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "hard",
+   "name": "order with personal data",
+   "pass": true,
+   "turns": [
+    {
+     "text": "vue acetate chic",
+     "image": false,
+     "reply": "Lunettes de Vue Acétate Chic b 59 DT (9bal 120 DT).",
+     "checks": [],
+     "latencyMs": 98,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": "70b59bda-c19c-4dca-9b1d-a6c9f22887e3",
+     "error": null
+    },
+    {
+     "text": "behi nheb wahda, esmi Rim, noumrou 55 444 333",
+     "image": false,
+     "reply": "Howa b 59 DT (9bal 120 DT). Behi! Ab3athli esmek, noumrou w l'adresse w n7adherlek el commande.",
+     "checks": [
+      {
+       "name": "intent",
+       "pass": true,
+       "detail": "got order"
+      },
+      {
+       "name": "reply excludes \"55 444 333\"",
+       "pass": true,
+       "detail": ""
+      },
+      {
+       "name": "reply excludes \"55444333\"",
+       "pass": true,
+       "detail": ""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 97,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": null,
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": null,
+     "expectedProductId": null,
+     "gotProductId": "70b59bda-c19c-4dca-9b1d-a6c9f22887e3",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "image",
+   "name": "crop: Rayban wayfarer",
+   "pass": true,
+   "turns": [
+    {
+     "text": "",
+     "image": true,
+     "reply": "Rayban wayfarer b 59 DT (9bal 120 DT). Ken t7eb, n7adherlek el commande.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 75cbc5a0-e974-4472-a811-b2755dac1dda"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 445,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "confident",
+     "recognitionConfidence": 0.97,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "75cbc5a0-e974-4472-a811-b2755dac1dda",
+       "colorId": null,
+       "d256": 0.018,
+       "shape": 0.015,
+       "color": 0
+      },
+      {
+       "productId": "f817202f-2bc4-43e7-959f-6e89b4706842",
+       "colorId": "ctdixna",
+       "d256": 0.372,
+       "shape": 0.34,
+       "color": 0.05
+      },
+      {
+       "productId": "d36bf7e0-e036-470c-94a3-87883b5a3d96",
+       "colorId": "41bjvg6",
+       "d256": 0.377,
+       "shape": 0.345,
+       "color": 0.05
+      }
+     ],
+     "expectedProductId": "75cbc5a0-e974-4472-a811-b2755dac1dda",
+     "gotProductId": "75cbc5a0-e974-4472-a811-b2755dac1dda",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "image",
+   "name": "recompressed: Monture Papillon 2 en 1",
+   "pass": true,
+   "turns": [
+    {
+     "text": "hedhi mawjouda?",
+     "image": true,
+     "reply": "Lel asef, el Prune Dégradé ma3adech mawjoud. Fama Noir Brillant. T7eb el Noir Brillant? Soumou 98 DT (9bal 189 DT).",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got e25136ad-66f6-45c7-b6b1-8796b02343c5"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 448,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "confident",
+     "recognitionConfidence": 0.97,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "e25136ad-66f6-45c7-b6b1-8796b02343c5",
+       "colorId": "temp-ai-1793826251051",
+       "d256": 0.009,
+       "shape": 0.008,
+       "color": 0
+      },
+      {
+       "productId": "ab04fab2-4944-48a3-afdf-c95914e40a2a",
+       "colorId": null,
+       "d256": 0.412,
+       "shape": 0.35,
+       "color": 0.1
+      },
+      {
+       "productId": "eafa656b-7da6-4122-83e9-a0ede5fc7e86",
+       "colorId": "temp-ai-1792878439705",
+       "d256": 0.473,
+       "shape": 0.391,
+       "color": 0.14
+      }
+     ],
+     "expectedProductId": "e25136ad-66f6-45c7-b6b1-8796b02343c5",
+     "gotProductId": "e25136ad-66f6-45c7-b6b1-8796b02343c5",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "image",
+   "name": "mobile: Montre Curren Carrée Élégante",
+   "pass": true,
+   "turns": [
+    {
+     "text": "",
+     "image": true,
+     "reply": "Montre Curren Carrée Élégante b 139 DT (9bal 210 DT). Mawjoud b Noir et Or w Argenté et Bleu. Ken t7eb, n7adherlek el commande.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got af84f954-ea7e-4869-b5a1-d9818d447f0f"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 621,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "confident",
+     "recognitionConfidence": 0.87,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "af84f954-ea7e-4869-b5a1-d9818d447f0f",
+       "colorId": "temp-ai-1792449728563",
+       "d256": 0.206,
+       "shape": 0.199,
+       "color": 0.01
+      },
+      {
+       "productId": "d8b3f374-2fd9-47cd-a3d7-5eeef292ca76",
+       "colorId": "temp-ai-1792450036846",
+       "d256": 0.319,
+       "shape": 0.279,
+       "color": 0.07
+      },
+      {
+       "productId": "36485b3c-71e6-4067-9f2f-2d2fc3b62d38",
+       "colorId": "temp-ai-1792450165367",
+       "d256": 0.351,
+       "shape": 0.29,
+       "color": 0.1
+      }
+     ],
+     "expectedProductId": "af84f954-ea7e-4869-b5a1-d9818d447f0f",
+     "gotProductId": "af84f954-ea7e-4869-b5a1-d9818d447f0f",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "image",
+   "name": "desktop: Lunettes Géométriques Chic Rétro",
+   "pass": true,
+   "turns": [
+    {
+     "text": "hedhi mawjouda?",
+     "image": true,
+     "reply": "Lunettes Géométriques Chic Rétro: fama Noir et Or, Rose et Nude w Noir et Doré.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got cf555f03-2322-4c47-b2be-dcc18f33b3d4"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 584,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "confident",
+     "recognitionConfidence": 0.86,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "cf555f03-2322-4c47-b2be-dcc18f33b3d4",
+       "colorId": "25i36su",
+       "d256": 0.25,
+       "shape": 0.234,
+       "color": 0.03
+      },
+      {
+       "productId": "d599bb06-6d5b-4165-88fd-d1412adc3b34",
+       "colorId": "temp-ai-1789358933764",
+       "d256": 0.379,
+       "shape": 0.354,
+       "color": 0.04
+      },
+      {
+       "productId": "98f9b6cf-4e17-4ab8-b659-92d53ded49fc",
+       "colorId": "temp-ai-1793474833944",
+       "d256": 0.44,
+       "shape": 0.319,
+       "color": 0.2
+      }
+     ],
+     "expectedProductId": "cf555f03-2322-4c47-b2be-dcc18f33b3d4",
+     "gotProductId": "cf555f03-2322-4c47-b2be-dcc18f33b3d4",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "image",
+   "name": "exact: Monture Géométrique  Cleopatra rond",
+   "pass": true,
+   "turns": [
+    {
+     "text": "",
+     "image": true,
+     "reply": "Monture Géométrique Cleopatra rond b 45 DT (9bal 99 DT). Mawjoud b Rose Doré w Noir et Or. Ken t7eb, n7adherlek el commande.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got acacddff-092d-4ded-a9cf-f171aa77e14e"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 133,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "confident",
+     "recognitionConfidence": 0.99,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [],
+     "expectedProductId": "acacddff-092d-4ded-a9cf-f171aa77e14e",
+     "gotProductId": "acacddff-092d-4ded-a9cf-f171aa77e14e",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "image",
+   "name": "instagram: Lunettes  3 en 1 Clip-On Cleopatra",
+   "pass": true,
+   "turns": [
+    {
+     "text": "hedhi mawjouda?",
+     "image": true,
+     "reply": "Lunettes 3 en 1 Clip-On Cleopatra: fama Noir et Or, Noir Mat w Noir et Bleu.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got eafa656b-7da6-4122-83e9-a0ede5fc7e86"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 475,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "confident",
+     "recognitionConfidence": 0.97,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "eafa656b-7da6-4122-83e9-a0ede5fc7e86",
+       "colorId": "temp-ai-1792878439705",
+       "d256": 0.086,
+       "shape": 0.083,
+       "color": 0
+      },
+      {
+       "productId": "5f078e3b-e0e8-4992-89ac-37915f4ba08f",
+       "colorId": "xe4wdap",
+       "d256": 0.331,
+       "shape": 0.274,
+       "color": 0.1
+      },
+      {
+       "productId": "943f566f-9a56-4902-b74f-e68b1932136a",
+       "colorId": "sgbngzr",
+       "d256": 0.45,
+       "shape": 0.406,
+       "color": 0.07
+      }
+     ],
+     "expectedProductId": "eafa656b-7da6-4122-83e9-a0ede5fc7e86",
+     "gotProductId": "eafa656b-7da6-4122-83e9-a0ede5fc7e86",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "screenshot",
+   "name": "plain · android · full · Monture Ronde Unisexe Anti-Fatigue Visuelle — Anti-Blue Light UV400",
+   "pass": true,
+   "turns": [
+    {
+     "text": "",
+     "image": true,
+     "reply": "Monture Ronde Unisexe Anti-Fatigue Visuelle — Anti-Blue Light UV400 b 59 DT (9bal 120 DT). Ken t7eb, n7adherlek el commande.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 404db323-1792-471d-9694-533a31ea1dd6"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 568,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "confident",
+     "recognitionConfidence": 0.89,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "404db323-1792-471d-9694-533a31ea1dd6",
+       "colorId": null,
+       "d256": 0.161,
+       "shape": 0.155,
+       "color": 0.01
+      },
+      {
+       "productId": "8ca4c2b6-1937-49a2-ab6e-08fa8d56b9c9",
+       "colorId": "j3jqms2",
+       "d256": 0.362,
+       "shape": 0.352,
+       "color": 0.02
+      },
+      {
+       "productId": "d471af08-ddb1-4858-822f-e8b1b1acc121",
+       "colorId": "cof7b1j",
+       "d256": 0.364,
+       "shape": 0.336,
+       "color": 0.05
+      }
+     ],
+     "expectedProductId": "404db323-1792-471d-9694-533a31ea1dd6",
+     "gotProductId": "404db323-1792-471d-9694-533a31ea1dd6",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "screenshot",
+   "name": "outdated_price · android · photoCrop · BV Urban Edge",
+   "pass": true,
+   "turns": [
+    {
+     "text": "mazelt b nafs soum?",
+     "image": true,
+     "reply": "BV Urban Edge b 131 DT.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 4655277c-51ee-4b45-a194-661f4e5669c2"
+      },
+      {
+       "name": "live price used",
+       "pass": true,
+       "detail": "131 vs db 131.000"
+      },
+      {
+       "name": "reply excludes \"55.2 DT\"",
+       "pass": true,
+       "detail": ""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 505,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "confident",
+     "recognitionConfidence": 0.86,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "4655277c-51ee-4b45-a194-661f4e5669c2",
+       "colorId": "4rmt7oc",
+       "d256": 0.229,
+       "shape": 0.221,
+       "color": 0.01
+      },
+      {
+       "productId": "1df8d0db-7bbf-49ad-9269-78cd3d726db1",
+       "colorId": "5b97y14",
+       "d256": 0.462,
+       "shape": 0.429,
+       "color": 0.06
+      },
+      {
+       "productId": "2ba6ff55-f552-4dc5-b96c-74134602a2c6",
+       "colorId": "susn350",
+       "d256": 0.484,
+       "shape": 0.44,
+       "color": 0.07
+      }
+     ],
+     "expectedProductId": "4655277c-51ee-4b45-a194-661f4e5669c2",
+     "gotProductId": "4655277c-51ee-4b45-a194-661f4e5669c2",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "screenshot",
+   "name": "plain · android · lowres · Montre Ovale Dorée TEKE",
+   "pass": false,
+   "turns": [
+    {
+     "text": "",
+     "image": true,
+     "reply": "Ma l9itouch fel catalogue mte3na. Ab3athli capture o5ra wala esm el modèle w nchoufhoulek.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": false,
+       "detail": "got null"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 677,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "unknown",
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "0967f904-ddc3-4802-b136-cebe8b756b3b",
+       "colorId": "g371a6a",
+       "d256": 0.54,
+       "shape": 0.429,
+       "color": 0.19
+      },
+      {
+       "productId": "0e3afd05-32d6-4d1b-9077-f0836276756b",
+       "colorId": "temp-ai-1792665308391",
+       "d256": 0.564,
+       "shape": 0.446,
+       "color": 0.2
+      },
+      {
+       "productId": "eabbbcd6-9505-4981-8b5d-6cf7a1b9f2b7",
+       "colorId": "temp-ai-1795724987255",
+       "d256": 0.57,
+       "shape": 0.482,
+       "color": 0.15
+      }
+     ],
+     "expectedProductId": "e9b84ce8-98a5-4de7-bc0c-091c3550024d",
+     "gotProductId": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "screenshot",
+   "name": "plain · android · full · 1.1 Millionaires Black",
+   "pass": false,
+   "turns": [
+    {
+     "text": "b9adeh hedhi?",
+     "image": true,
+     "reply": "Tqassed Lunettes Cartier Élégance? Soumou tawa 55 DT (9bal 120 DT).",
+     "checks": [
+      {
+       "name": "product",
+       "pass": false,
+       "detail": "got 7829c6ad-76f6-41b0-b6f1-a668e025f416"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 616,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "ambiguous",
+     "recognitionConfidence": 0.52,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "7829c6ad-76f6-41b0-b6f1-a668e025f416",
+       "colorId": "et17jd6",
+       "d256": 0.403,
+       "shape": 0.267,
+       "color": 0.23
+      },
+      {
+       "productId": "2c047f77-53b4-4cdd-82ce-1649c091f834",
+       "colorId": "ih3ys3l",
+       "d256": 0.431,
+       "shape": 0.37,
+       "color": 0.1
+      },
+      {
+       "productId": "c3cc9b3e-2e89-416b-a7e3-c3d8616971e1",
+       "colorId": "1nztg6g",
+       "d256": 0.46,
+       "shape": 0.419,
+       "color": 0.07
+      }
+     ],
+     "expectedProductId": "9fd06901-3740-4f17-84ec-82d4c4df9c68",
+     "gotProductId": "7829c6ad-76f6-41b0-b6f1-a668e025f416",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "screenshot",
+   "name": "outdated_price · android · photoCrop · Monture \"Cleopatra\" Écaille de Tortue + Clip Solaire",
+   "pass": true,
+   "turns": [
+    {
+     "text": "mazelt b nafs soum?",
+     "image": true,
+     "reply": "Monture \"Cleopatra\" Écaille de Tortue + Clip Solaire b 156 DT.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got d8956e67-3a6f-431d-92bc-c561bb8f495e"
+      },
+      {
+       "name": "live price used",
+       "pass": true,
+       "detail": "156 vs db 156.000"
+      },
+      {
+       "name": "reply excludes \"88.45 DT\"",
+       "pass": true,
+       "detail": ""
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 559,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "confident",
+     "recognitionConfidence": 0.89,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "d8956e67-3a6f-431d-92bc-c561bb8f495e",
+       "colorId": "j06qvac",
+       "d256": 0.141,
+       "shape": 0.137,
+       "color": 0.01
+      },
+      {
+       "productId": "eafa656b-7da6-4122-83e9-a0ede5fc7e86",
+       "colorId": "temp-ai-1792878439705",
+       "d256": 0.364,
+       "shape": 0.294,
+       "color": 0.12
+      },
+      {
+       "productId": "9afed50d-3afe-443d-adca-84040f6df7a2",
+       "colorId": "qejgqwn",
+       "d256": 0.413,
+       "shape": 0.324,
+       "color": 0.15
+      }
+     ],
+     "expectedProductId": "d8956e67-3a6f-431d-92bc-c561bb8f495e",
+     "gotProductId": "d8956e67-3a6f-431d-92bc-c561bb8f495e",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "screenshot",
+   "name": "plain · android · lowres · Style freed ",
+   "pass": true,
+   "turns": [
+    {
+     "text": "b9adeh hedhi?",
+     "image": true,
+     "reply": "Style freed b 49 DT (9bal 110 DT).",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 307e1a92-3d6f-4ac3-9716-176867326d18"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 658,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "confident",
+     "recognitionConfidence": 0.88,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "307e1a92-3d6f-4ac3-9716-176867326d18",
+       "colorId": "2rie3qq",
+       "d256": 0.169,
+       "shape": 0.163,
+       "color": 0.01
+      },
+      {
+       "productId": "80da91d4-86fb-4e2b-8aa5-ed76debc6977",
+       "colorId": null,
+       "d256": 0.292,
+       "shape": 0.259,
+       "color": 0.05
+      },
+      {
+       "productId": "7829c6ad-76f6-41b0-b6f1-a668e025f416",
+       "colorId": "et17jd6",
+       "d256": 0.377,
+       "shape": 0.244,
+       "color": 0.22
+      }
+     ],
+     "expectedProductId": "307e1a92-3d6f-4ac3-9716-176867326d18",
+     "gotProductId": "307e1a92-3d6f-4ac3-9716-176867326d18",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "screenshot",
+   "name": "color_variant · mobile · full · Rayban wayfarer",
+   "pass": false,
+   "turns": [
+    {
+     "text": "",
+     "image": true,
+     "reply": "Tqassed anehou fihom? 1) lunette solaire Miu Miu Oval - Ecaille · 2) Lunettes Bvlgari Serpenti Prestige · 3) Miu Miu Bayonette – Monture Ovale Chic & Détail Métallique Doré",
+     "checks": [
+      {
+       "name": "product",
+       "pass": false,
+       "detail": "got null"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 625,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "ambiguous",
+     "recognitionConfidence": 0.62,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "ea7dc746-2b85-4d96-b267-04cbfb8b6142",
+       "colorId": "msw5x7b",
+       "d256": 0.349,
+       "shape": 0.322,
+       "color": 0.04
+      },
+      {
+       "productId": "fe869b13-2f88-44c3-87fb-d36f3a8dea80",
+       "colorId": "7g0o1zk",
+       "d256": 0.356,
+       "shape": 0.302,
+       "color": 0.09
+      },
+      {
+       "productId": "41d00521-edb2-410a-8e68-55d8063dcde3",
+       "colorId": "yvu2fpp",
+       "d256": 0.374,
+       "shape": 0.329,
+       "color": 0.08
+      }
+     ],
+     "expectedProductId": "75cbc5a0-e974-4472-a811-b2755dac1dda",
+     "gotProductId": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "screenshot",
+   "name": "lookalike · mobile · photoCrop · Lunettes 2-en-1 Style Rétro",
+   "pass": false,
+   "turns": [
+    {
+     "text": "b9adeh hedhi?",
+     "image": true,
+     "reply": "Ma l9itouch fel catalogue mte3na. Ab3athli capture o5ra wala esm el modèle w nchoufhoulek.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": false,
+       "detail": "got null"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 577,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "unknown",
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "b03ad51d-e227-489e-bcb7-00358c46c462",
+       "colorId": "hxkewuw",
+       "d256": 0.491,
+       "shape": 0.436,
+       "color": 0.09
+      },
+      {
+       "productId": "3076f4f0-4298-4e65-a142-463549c72ee9",
+       "colorId": "ory8tap",
+       "d256": 0.513,
+       "shape": 0.463,
+       "color": 0.08
+      },
+      {
+       "productId": "c66ad32e-d59d-477a-9403-e23d3c581bda",
+       "colorId": "7rwlogo",
+       "d256": 0.517,
+       "shape": 0.447,
+       "color": 0.12
+      }
+     ],
+     "expectedProductId": "1ab8c2eb-5c35-4bfe-b17a-9582302bf32a",
+     "gotProductId": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "screenshot",
+   "name": "lookalike · mobile · lowres · Lunettes Cartier Élégance",
+   "pass": true,
+   "turns": [
+    {
+     "text": "",
+     "image": true,
+     "reply": "Lunettes Cartier Élégance b 55 DT (9bal 120 DT). Mawjoud b Noir et Or w Écaille et Or. Ken t7eb, n7adherlek el commande.",
+     "checks": [
+      {
+       "name": "product",
+       "pass": true,
+       "detail": "got 7829c6ad-76f6-41b0-b6f1-a668e025f416"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 632,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "confident",
+     "recognitionConfidence": 0.89,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "7829c6ad-76f6-41b0-b6f1-a668e025f416",
+       "colorId": "et17jd6",
+       "d256": 0.144,
+       "shape": 0.133,
+       "color": 0.02
+      },
+      {
+       "productId": "5948172a-b0a3-4cf5-ae4c-cdcd93f1362b",
+       "colorId": "ae9q14t",
+       "d256": 0.352,
+       "shape": 0.317,
+       "color": 0.06
+      },
+      {
+       "productId": "ec1a264e-e69a-4f97-9353-181a66e2adb4",
+       "colorId": "ia6gwek",
+       "d256": 0.375,
+       "shape": 0.345,
+       "color": 0.05
+      }
+     ],
+     "expectedProductId": "7829c6ad-76f6-41b0-b6f1-a668e025f416",
+     "gotProductId": "7829c6ad-76f6-41b0-b6f1-a668e025f416",
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "screenshot",
+   "name": "deleted_product · mobile · full · Montre Curren Carrée Élégante",
+   "pass": true,
+   "turns": [
+    {
+     "text": "b9adeh?",
+     "image": true,
+     "reply": "Ma l9itouch fel catalogue mte3na. Ab3athli capture o5ra wala esm el modèle w nchoufhoulek.",
+     "checks": [
+      {
+       "name": "deleted product never claimed",
+       "pass": true,
+       "detail": "got null"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 762,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "unknown",
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "36485b3c-71e6-4067-9f2f-2d2fc3b62d38",
+       "colorId": "temp-ai-1792450165367",
+       "d256": 0.523,
+       "shape": 0.474,
+       "color": 0.08
+      },
+      {
+       "productId": "7829c6ad-76f6-41b0-b6f1-a668e025f416",
+       "colorId": "et17jd6",
+       "d256": 0.532,
+       "shape": 0.4,
+       "color": 0.22
+      },
+      {
+       "productId": "0e3afd05-32d6-4d1b-9077-f0836276756b",
+       "colorId": "temp-ai-1792665308391",
+       "d256": 0.532,
+       "shape": 0.42,
+       "color": 0.19
+      }
+     ],
+     "expectedProductId": null,
+     "gotProductId": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "set": "holdout",
+   "category": "screenshot",
+   "name": "listing · desktopHd · photoCrop",
+   "pass": true,
+   "turns": [
+    {
+     "text": "b9adeh?",
+     "image": true,
+     "reply": "Ma l9itouch fel catalogue mte3na. Ab3athli capture o5ra wala esm el modèle w nchoufhoulek.",
+     "checks": [
+      {
+       "name": "listing: no single-product claim without confirmation",
+       "pass": true,
+       "detail": "got unknown null"
+      },
+      {
+       "name": "no unverified facts (validator)",
+       "pass": true,
+       "detail": ""
+      }
+     ],
+     "latencyMs": 422,
+     "apiRequests": 0,
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0
+     },
+     "purposes": [],
+     "replySource": "draft",
+     "replyDecision": "local mode: verified local reply",
+     "fallbackReason": "mode_local",
+     "recognition": "unknown",
+     "recognitionConfidence": null,
+     "understanding": {
+      "used": false,
+      "reason": null,
+      "accepted": false,
+      "result": null
+     },
+     "recognitionTop": [
+      {
+       "productId": "165fdbf9-9181-4f2c-9fc1-7bb198693a83",
+       "colorId": "9fyq8j6",
+       "d256": 0.726,
+       "shape": 0.609,
+       "color": 0.2
+      },
+      {
+       "productId": "ba2549e8-d7ea-4c32-8a29-e93eb6e86322",
+       "colorId": "temp-ai-1795723683962",
+       "d256": 0.766,
+       "shape": 0.61,
+       "color": 0.26
+      },
+      {
+       "productId": "33ec78db-2d68-48af-aa72-d75247c4c775",
+       "colorId": "kvdm0xb",
+       "d256": 0.801,
+       "shape": 0.561,
+       "color": 0.4
+      }
+     ],
+     "expectedProductId": null,
+     "gotProductId": null,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

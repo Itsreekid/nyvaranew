@@ -423,9 +423,7 @@ export default function AdminProductsPage() {
             if (d.name_suggestions?.[0]) { next.title = d.name_suggestions[0]; filled.add('title'); }
             if (d.stock_initial != null) { next.stock = String(d.stock_initial); filled.add('stock'); }
             if (d.gender && ['unisex', 'homme', 'femme'].includes(d.gender)) { next.gender = d.gender; filled.add('gender'); }
-            if (d.promo_badge) { next.badge = d.promo_badge; filled.add('badge'); }
-            if (d.rating_score != null) { next.rating = String(d.rating_score); filled.add('rating'); }
-            if (d.rating_count != null) { next.review_count = String(d.rating_count); filled.add('review_count'); }
+            // Badges, ratings and review counts are never AI-generated (fabricated claims).
             if (d.highlights_bullets) { next.features = d.highlights_bullets; filled.add('features'); }
             if (d.full_description) { next.description = d.full_description; filled.add('description'); }
             for (const field of ['frame_shape', 'style_vibe', 'optical_fit'] as const) {

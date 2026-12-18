@@ -1,14 +1,14 @@
-import { cookies } from 'next/headers';
 import AdminShell from '@/components/admin/AdminShell';
+import { getStaffSession } from '@/lib/auth';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const cookieStore = await cookies();
-  const role = cookieStore.get('nyvara_admin_session')?.value;
+  // The role comes from the server-side session, never from a raw cookie value.
+  const session = await getStaffSession();
 
-  // No session → render login page bare (no sidebar/header)
-  if (!role) {
+  // No valid session → render the login page bare (the proxy redirects every other admin page).
+  if (!session) {
     return <>{children}</>;
   }
 
-  return <AdminShell role={role}>{children}</AdminShell>;
+  return <AdminShell role={session.role}>{children}</AdminShell>;
 }

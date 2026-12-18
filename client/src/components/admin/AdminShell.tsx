@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, ShoppingCart, Package,
-  LogOut, Tag, Menu, X, Users, Megaphone, Home, TrendingUp,
+  LogOut, Tag, Menu, X, Users, Megaphone, Home, TrendingUp, Bot,
 } from 'lucide-react';
 import { logoutAction } from '@/app/admin/actions';
 import { useOrderNotification } from '@/hooks/useOrderNotification';
@@ -83,6 +83,7 @@ export default function AdminShell({ role, children }: Props) {
           {isAdmin && <NavLink href="/admin/employees" icon={Users}>Employés</NavLink>}
           {isAdmin && <NavLink href="/admin/catalog-ad" icon={Megaphone}>Catalog Ad</NavLink>}
           {isAdmin && <NavLink href="/admin/trending" icon={TrendingUp}>Tendances</NavLink>}
+          {isAdmin && <NavLink href="/admin/ai" icon={Bot}>AI Sales Center</NavLink>}
         </nav>
 
         <div className="p-4 border-t border-white/10 bg-black/20">

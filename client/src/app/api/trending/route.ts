@@ -1,13 +1,15 @@
-import { NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
+import { ADMIN_ONLY, authorize, privateJson, serverError } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * GET /api/trending
+ * GET /api/trending: admin only (internal sales analytics for /admin/trending).
  * Returns products ranked by trending score over the last 7 days.
  */
 export async function GET() {
+  const auth = await authorize(ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
   try {
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
@@ -17,7 +19,7 @@ export async function GET() {
       SELECT product_id, views_count, carts_count, orders_count
       FROM product_daily_stats WHERE date >= ${since}`;
 
-    if (!stats || stats.length === 0) return NextResponse.json([]);
+    if (!stats || stats.length === 0) return privateJson([]);
 
     const aggregated: Record<string, { views: number; carts: number; orders: number }> = {};
     for (const r of stats as any[]) {
@@ -42,9 +44,8 @@ export async function GET() {
       })
       .sort((a, b) => b.trending_score - a.trending_score);
 
-    return NextResponse.json(ranked);
+    return privateJson(ranked);
   } catch (err: any) {
-    console.error('[Trending] Error:', err.message);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return serverError('GET /api/trending', err);
   }
 }

@@ -3,6 +3,8 @@ import { sql } from "@/lib/db";
 import { headers } from "next/headers";
 import { MORPHOLOGY_NOT_SPECIFIED, normalizeFrameShape, normalizeMorphology } from '@/lib/morphology';
 import { getMorphologyRecommendations, parseMorphologyQuiz } from '@/lib/morphology-quiz';
+import { ADMIN_ONLY, authorize, getStaffSession, serverError } from '@/lib/auth';
+import { toAdminProduct, toPublicProduct } from '@/lib/public-product';
 import type { Product } from '@/types';
 
 export const dynamic = "force-dynamic";
@@ -15,6 +17,9 @@ export const fetchCache = "force-no-store";
 export async function GET(request: NextRequest) {
   try {
     headers(); // FORCE DYNAMIC RENDERING
+    // Public callers get an explicit field allow-list. Admins also get cost data.
+    const session = await getStaffSession();
+    const shape = session?.role === 'admin' ? toAdminProduct : toPublicProduct;
     const url = new URL(request.url);
     const searchParams = url.searchParams;
     const category_id = searchParams.get("category_id");
@@ -25,9 +30,9 @@ export async function GET(request: NextRequest) {
     const gender = quiz?.gender ?? searchParams.get("gender");
     const search = searchParams.get("search");
     const sort = searchParams.get("sort") || "newest";
-    const page = parseInt(searchParams.get("page") || "0");
-    const requestedPageSize = parseInt(searchParams.get("pageSize") || searchParams.get("limit") || "20");
-    const pageSize = Math.min(requestedPageSize, 100);
+    const page = Math.max(0, parseInt(searchParams.get("page") || "0") || 0);
+    const requestedPageSize = parseInt(searchParams.get("pageSize") || searchParams.get("limit") || "20") || 20;
+    const pageSize = Math.min(Math.max(1, requestedPageSize), 100);
     const offset = page * pageSize;
     const min_price = searchParams.get("min_price");
     const max_price = searchParams.get("max_price");
@@ -124,35 +129,39 @@ export async function GET(request: NextRequest) {
       dataParams
     );
 
+    const shapeAll = (list: Product[]) => list.map(row => shape(row as unknown as Record<string, unknown>));
+    const vary = { headers: { Vary: 'Cookie' } };
+
     if (filterInMemory) {
       const filtered = normalizedShape ? rows.filter(row => normalizeFrameShape(row.frame_shape) === normalizedShape) : rows;
       if (quiz) {
         const { strong, alternatives } = getMorphologyRecommendations(filtered, quiz);
         const end = offset + pageSize;
         return NextResponse.json({
-          data: noLimit ? strong : strong.slice(offset, end),
-          alternatives: noLimit ? alternatives : alternatives.slice(
+          data: shapeAll(noLimit ? strong : strong.slice(offset, end)),
+          alternatives: shapeAll(noLimit ? alternatives : alternatives.slice(
             Math.max(0, offset - strong.length), Math.max(0, end - strong.length),
-          ),
+          )),
           count: strong.length + alternatives.length,
           quiz: { strongCount: strong.length, alternativeCount: alternatives.length },
-        });
+        }, vary);
       }
-      return NextResponse.json({ data: noLimit ? filtered : filtered.slice(offset, offset + pageSize), count: filtered.length });
+      return NextResponse.json({ data: shapeAll(noLimit ? filtered : filtered.slice(offset, offset + pageSize)), count: filtered.length }, vary);
     }
-    return NextResponse.json({ data: rows, count: total });
+    return NextResponse.json({ data: shapeAll(rows), count: total }, vary);
   } catch (err: any) {
-    console.error("[API /products] Error:", err.message);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return serverError('GET /api/products', err);
   }
 }
 
 import { generateProductEmbedding } from '@/lib/embeddings';
 
 /**
- * POST /api/products — create a new product
+ * POST /api/products: admin only. Create a new product.
  */
 export async function POST(request: NextRequest) {
+  const auth = await authorize(ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const {
@@ -191,8 +200,9 @@ export async function POST(request: NextRequest) {
          ${embeddingStr})
       RETURNING *
     `;
-    return NextResponse.json({ data: rows[0] }, { status: 201 });
+    return NextResponse.json({ data: toAdminProduct(rows[0]) }, { status: 201, headers: { 'Cache-Control': 'private, no-store' } });
   } catch (err: any) {
+    // Admin-only: keep the database message so the product form can show it.
     console.error("[API POST /products] Error:", err.message);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

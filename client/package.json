@@ -7,7 +7,11 @@
     "build": "next build",
     "start": "node scripts/migrate-checkout.mjs && next start",
     "migrate:checkout": "node scripts/migrate-checkout.mjs",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --import ./tests/helpers/register-ts.mjs --test scripts/*.test.mjs tests/unit/*.test.mjs tests/security/*.test.mjs",
+    "test:integration": "node tests/integration/run.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs --all",
+    "check:secrets:history": "node scripts/check-secrets.mjs --history"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1063.0",
@@ -16,7 +20,7 @@
     "bcryptjs": "^3.0.3",
     "framer-motion": "^12.38.0",
     "lucide-react": "^1.8.0",
-    "next": "^16.2.11",
+    "next": "^16.4.6",
     "postgres": "^3.4.9",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -28,8 +32,9 @@
     "@types/react-dom": "^19",
     "@types/uuid": "^10.0.0",
     "autoprefixer": "^10.5.4",
+    "embedded-postgres": "17.12.0-beta.19",
     "eslint": "^9",
-    "eslint-config-next": "^16.2.11",
+    "eslint-config-next": "^16.4.6",
     "postcss": "^8.5.26",
     "tailwindcss": "^3.4.19",
     "typescript": "^5"

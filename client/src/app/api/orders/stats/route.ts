@@ -1,9 +1,12 @@
-import { NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
+import { ADMIN_ONLY, authorize, privateJson, serverError } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
+/** GET /api/orders/stats: admin only (revenue, cost prices, customer names). */
 export async function GET() {
+  const auth = await authorize(ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
   try {
     const rows = await sql`
       SELECT o.id, o.created_at, o.total_price, o.cosmos_status, o.customer_name,
@@ -23,8 +26,8 @@ export async function GET() {
       ORDER BY o.created_at DESC
       LIMIT 1000
     `;
-    return NextResponse.json({ data: rows });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return privateJson({ data: rows });
+  } catch (err) {
+    return serverError('GET /api/orders/stats', err);
   }
 }

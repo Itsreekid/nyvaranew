@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { authorize, STAFF } from '@/lib/auth';
+import { COSMOS_BASE, cosmosToken, isPlausibleBarcode } from '@/lib/cosmos';
 
-const COSMOS_BASE = 'https://api.cosmos.tn/api/v1';
-const COSMOS_TOKEN = process.env.COSMOS_API_TOKEN!;
+// All handlers are staff-only: they spend the company's Cosmos account and expose shipments.
 
 /** Valid Tunisian cities accepted by Cosmos API */
 export const COSMOS_CITIES = [
@@ -27,6 +28,8 @@ export function matchCity(input: string): CosmosCity {
 
 // ─── POST /api/cosmos/orders ─────────────────────────────────────────────────
 export async function POST(req: NextRequest) {
+  const auth = await authorize(STAFF);
+  if (!auth.ok) return auth.response;
   try {
     const body = await req.json();
 
@@ -56,7 +59,7 @@ export async function POST(req: NextRequest) {
     const res = await fetch(`${COSMOS_BASE}/orders`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${COSMOS_TOKEN}`,
+        'Authorization': `Bearer ${cosmosToken()}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(cosmosPayload),
@@ -78,16 +81,21 @@ export async function POST(req: NextRequest) {
 
 // ─── GET /api/cosmos/orders?barcode=xxx ──────────────────────────────────────
 export async function GET(req: NextRequest) {
+  const auth = await authorize(STAFF);
+  if (!auth.ok) return auth.response;
   const barcode = req.nextUrl.searchParams.get('barcode');
+  if (barcode !== null && !isPlausibleBarcode(barcode)) {
+    return NextResponse.json({ ok: false, error: 'barcode invalide' }, { status: 400 });
+  }
 
   try {
     const url = barcode
-      ? `${COSMOS_BASE}/orders?barcode=${barcode}`
+      ? `${COSMOS_BASE}/orders?barcode=${encodeURIComponent(barcode)}`
       : `${COSMOS_BASE}/orders?page=1&limit=100`;
 
     const res = await fetch(url, {
       headers: {
-        'Authorization': `Bearer ${COSMOS_TOKEN}`,
+        'Authorization': `Bearer ${cosmosToken()}`,
         'Content-Type': 'application/json',
       },
     });
@@ -103,13 +111,15 @@ export async function GET(req: NextRequest) {
 
 // ─── DELETE /api/cosmos/orders?barcode=xxx ───────────────────────────────────
 export async function DELETE(req: NextRequest) {
+  const auth = await authorize(STAFF);
+  if (!auth.ok) return auth.response;
   const barcode = req.nextUrl.searchParams.get('barcode');
-  if (!barcode) return NextResponse.json({ ok: false, error: 'barcode required' }, { status: 400 });
+  if (!isPlausibleBarcode(barcode)) return NextResponse.json({ ok: false, error: 'barcode required' }, { status: 400 });
 
   try {
-    const res = await fetch(`${COSMOS_BASE}/orders?barcode=${barcode}`, {
+    const res = await fetch(`${COSMOS_BASE}/orders?barcode=${encodeURIComponent(barcode)}`, {
       method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${COSMOS_TOKEN}` },
+      headers: { 'Authorization': `Bearer ${cosmosToken()}` },
     });
 
     const data = await res.json();

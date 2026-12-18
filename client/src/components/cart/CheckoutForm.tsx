@@ -10,12 +10,11 @@ import { buildPurchaseContents } from '@/lib/meta-purchase';
 import { persistMetaIdentity } from '@/lib/meta-identity';
 import { useLanguage } from '@/context/LanguageContext';
 import { getTranslation } from '@/locales/dictionary';
+import { CHECKOUT_GOVERNORATES } from '@/lib/governorates';
+import { isValidCheckoutPhone } from '@/lib/validation/checkout';
 
-const CITIES = [
-  'Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa', 'Jendouba', 'Kairouan',
-  'Kasserine', 'Kebili', 'Le Kef', 'Mahdia', 'Manouba', 'Medenine', 'Monastir', 'Nabeul',
-  'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur', 'Tunis', 'Zaghouan'
-];
+// Shared with the server-side checkout validation (POST /api/orders).
+const CITIES = CHECKOUT_GOVERNORATES;
 
 interface CheckoutFormProps {
   onSuccess: (orderId: string) => void;
@@ -77,8 +76,7 @@ const handleSubmit = async (e: React.FormEvent) => {
       return;
     }
 
-    const phoneRegex = /^(?:\+216)?\d{8}$/;
-    if (!phoneRegex.test(formData.telephone.replace(/\s+/g, ''))) {
+    if (!isValidCheckoutPhone(formData.telephone)) {
       setErrorLocal('Numéro de téléphone invalide (ex: 27131431 ou +21627131431).');
       setIsSubmitting(false);
       return;

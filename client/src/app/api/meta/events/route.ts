@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getFacebookCookies } from '@/lib/facebook-capi';
+import { checkRateLimits, requestIp, RULES } from '@/lib/rate-limit';
 
 const PIXEL_ID = process.env.NEXT_PUBLIC_FB_PIXEL_ID!;
 const ACCESS_TOKEN = process.env.FB_CONVERSIONS_API_TOKEN!;
@@ -13,6 +14,10 @@ function hash(value: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  // S0.1: cap the anonymous browser → Conversions API relay per client IP.
+  if (await checkRateLimits([[RULES.metaEvents(), requestIp(req)]])) {
+    return new NextResponse(null, { status: 204 });
+  }
   try {
     const body = await req.json();
     const {
@@ -35,22 +40,7 @@ export async function POST(req: NextRequest) {
       external_id,
     } = body;
 
-    // Build user data — hash all PII, send IP and UA raw
-    const headersObj: Record<string, string> = {};
-    req.headers.forEach((value, key) => {
-      const lowerKey = key.toLowerCase();
-      if (
-        lowerKey.includes('ip') ||
-        lowerKey.includes('forward') ||
-        lowerKey.includes('client') ||
-        lowerKey.includes('cf') ||
-        lowerKey.includes('real')
-      ) {
-        headersObj[key] = value;
-      }
-    });
-    console.log('[Meta CAPI DEBUG] IP Headers:', JSON.stringify(headersObj, null, 2));
-
+    // Build user data — hash all PII, send IP and UA raw (never logged)
     const userData: Record<string, string | string[] | undefined> = {
       client_ip_address: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? '',
       client_user_agent: req.headers.get('user-agent') ?? '',
@@ -111,11 +101,11 @@ export async function POST(req: NextRequest) {
     );
 
     const fbData = await fbRes.json();
-    console.log('[Meta CAPI] Response:', fbData);
 
     if (!fbRes.ok) {
-      console.error('[Meta CAPI] Error:', fbData);
-      return NextResponse.json({ ok: false, error: fbData }, { status: 500 });
+      // Log only Meta's error code/type, never the request (it contains hashed PII and IPs).
+      console.error('[Meta CAPI] Error:', fbRes.status, fbData?.error?.code, fbData?.error?.type);
+      return NextResponse.json({ ok: false }, { status: 502 });
     }
 
     return NextResponse.json({ ok: true, events_received: fbData.events_received });

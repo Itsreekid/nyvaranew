@@ -1,5 +1,6 @@
 'use client';
 
+import { isAiOrder } from '@/lib/orders/ai-marker';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
@@ -450,7 +451,7 @@ export default function AdminOrdersPage() {
                       />
                     </td>
                     <td className="px-4 py-2 text-gray-500 font-mono">#{order.id.slice(0, 8)}</td>
-                    <td className="px-4 py-2 font-medium text-gray-900">{order.customer_name}</td>
+                    <td className="px-4 py-2 font-medium text-gray-900">{order.customer_name}{isAiOrder(order) && <span title="Commande prise par l&apos;assistant IA" className="ml-2 inline-flex items-center rounded-full bg-nyvara-gold/15 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-nyvara-gold">IA</span>}</td>
                     <td className="px-4 py-2 text-gray-600">{order.phone}</td>
                     <td className="px-4 py-2">
                       <StatusDropdown value={order.call_status ?? 'pending'} onChange={newStatus => updateCallStatus(order.id, newStatus)} />
@@ -531,7 +532,7 @@ export default function AdminOrdersPage() {
                       onChange={() => toggleSelect(order.id)}
                     />
                     <div>
-                      <h3 className="font-bold text-gray-900">{order.customer_name}</h3>
+                      <h3 className="font-bold text-gray-900">{order.customer_name}{isAiOrder(order) && <span title="Commande prise par l&apos;assistant IA" className="ml-2 inline-flex items-center rounded-full bg-nyvara-gold/15 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-nyvara-gold">IA</span>}</h3>
                       <p className="text-sm text-gray-500 font-mono">#{order.id.slice(0, 8)}</p>
                       <p className="text-sm text-gray-600 mt-1">{order.phone}</p>
                     </div>

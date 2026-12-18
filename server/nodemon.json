@@ -1,6 +1,0 @@
-{
-  "watch": ["src"],
-  "ext": "js,mjs,json",
-  "ignore": ["node_modules", "*.test.js"],
-  "delay": "500"
-}

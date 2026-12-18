@@ -4,6 +4,10 @@ import { stripTypeScriptTypes } from 'node:module';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import * as availability from '../src/lib/product-availability.ts';
+// S0: the order route now also uses shared pricing/validation modules and auth helpers.
+// Run with: node --import ./tests/helpers/register-ts.mjs --test (see npm test).
+import * as pricing from '../src/lib/pricing.ts';
+import * as checkoutValidation from '../src/lib/validation/checkout.ts';
 
 const {
   getColorsAvailableFirst, getColorPhoto, getImageColors, getProductColors, getProductGallery,
@@ -100,13 +104,23 @@ test('Meta XML and CSV use the first safe Image 1, advertise its variant, and se
 async function loadPost(route, sql) {
   const source = await readFile(new URL(route, import.meta.url), 'utf8');
   // Load the actual handler body with stand-ins for Next.js and PostgreSQL.
-  const js = stripTypeScriptTypes(source, { mode: 'strip' })
+  const strip = src => stripTypeScriptTypes(src, { mode: 'strip' })
     .replace(/^import .*$/gm, '')
     .replace(/^export /gm, '');
-  return runInNewContext(js + '\nPOST', {
+  // The order route delegates the write to lib/orders/create.ts (shared with the AI assistant): load both.
+  const shared = strip(await readFile(new URL('../src/lib/orders/create.ts', import.meta.url), 'utf8'));
+  const js = strip(source);
+  return runInNewContext(shared + '\n' + js + '\nPOST', {
     ...availability,
+    ...pricing,
+    ...checkoutValidation,
     sql,
     console,
+    getStaffSession: async () => null, // anonymous website checkout
+    // S0.1 rate limiter stand-ins (limiter itself is covered by integration tests)
+    checkRateLimits: async () => null, requestIp: () => '127.0.0.1', tooManyRequests: () => ({ status: 429 }),
+    RULES: { checkoutIp10m: () => ({}), checkoutIpDay: () => ({}), checkoutPhone10m: () => ({}), cartCheck: () => ({}) },
+    serverError: (_tag, error) => { throw error; },
     NextResponse: { json: (body, { status } = {}) => ({ body, status: status ?? 200 }) },
   });
 }
@@ -125,7 +139,8 @@ test('cart POST rejects a stale color and accepts it after reactivation', async 
 
 test('checkout checks current colors before inserting and saves canonical color metadata', async () => {
   const statements = [];
-  const product = { ...inStock, id: 'product', title: 'Lunettes', price: 50, color_options: [first, second] };
+  const product = { ...inStock, id: '0f8fad5b-d9cb-469f-a165-70867728950e', title: 'Lunettes', price: 50, color_options: [first, second] };
+  const customer = { customer_name: 'Test Client', phone: '27131431', city: 'Tunis', address: 'Rue 1', country: 'Tunisie' };
   const sql = { begin: run => run(async (parts, ...values) => {
     const query = parts.join('?');
     statements.push({ query, values });
@@ -133,7 +148,7 @@ test('checkout checks current colors before inserting and saves canonical color 
   }) };
   const handler = await loadPost('../src/app/api/orders/route.ts', sql);
   const order = selected_color => ({
-    json: async () => ({ items: [{ product_id: product.id, quantity: 1, selected_color }] }),
+    json: async () => ({ ...customer, items: [{ product_id: product.id, quantity: 1, selected_color }] }),
   });
   const rejected = await handler(order(first));
   assert.equal(rejected.status, 409);

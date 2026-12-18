@@ -1,20 +1,16 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import { DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { getR2Client } from '@/lib/r2';
+import { ADMIN_ONLY, authorize } from '@/lib/auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+/** POST: admin only. Delete an image object from the public R2 bucket. */
 export async function POST(request: Request) {
+  const auth = await authorize(ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
   try {
-    const cookieStore = await cookies();
-    const role = cookieStore.get('nyvara_admin_session')?.value;
-
-    if (role !== 'admin') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
     const body = await request.json().catch(() => ({}));
     const { url } = body;
 
@@ -33,7 +29,12 @@ export async function POST(request: Request) {
     if (!url.startsWith(publicBase)) {
         return NextResponse.json({ error: 'Invalid url for this bucket' }, { status: 400 });
     }
-    const key = url.replace(publicBase + '/', '');
+    const key = decodeURIComponent(url.slice(publicBase.length).replace(/^\/+/, ''));
+    // Only product media folders may be deleted. No traversal, no other prefixes.
+    const prefix = process.env.R2_KEY_PREFIX || 'nyvarastore';
+    if (key.includes('..') || !/^(?:products|gallery|colors)\//.test(key.startsWith(prefix + '/') ? key.slice(prefix.length + 1) : key)) {
+      return NextResponse.json({ error: 'Invalid url for this bucket' }, { status: 400 });
+    }
 
     const command = new DeleteObjectCommand({
       Bucket: bucket,

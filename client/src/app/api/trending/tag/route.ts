@@ -1,19 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
+import { ADMIN_ONLY, authorize, isUuid } from '@/lib/auth';
 
 /**
- * POST /api/trending/tag
+ * POST /api/trending/tag: admin only (rewrites custom_label_0 used by the Meta catalog).
  * Body: { product_ids: string[], limit?: number }
  */
 export async function POST(req: NextRequest) {
+  const auth = await authorize(ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
   let body: { product_ids?: string[]; limit?: number };
   try { body = await req.json(); }
   catch { return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 }); }
 
   const { product_ids, limit } = body;
-  const TRENDING_LIMIT = Number(limit) || 20;
+  const TRENDING_LIMIT = Math.min(Math.max(1, Number(limit) || 20), 500);
 
-  if (!Array.isArray(product_ids)) {
+  if (!Array.isArray(product_ids) || !product_ids.every(isUuid)) {
     return NextResponse.json({ error: 'product_ids array is required' }, { status: 400 });
   }
 

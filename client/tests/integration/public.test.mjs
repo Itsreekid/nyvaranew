@@ -1,0 +1,83 @@
+// Public shopping flows keep working, and no private field leaks.
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { COST_MARKER, IDS, USERS } from '../fixtures/seed.mjs';
+import { api, db, sessionCookie } from './helpers.mjs';
+
+after(() => db.end());
+
+test('storefront pages render', async () => {
+  for (const page of ['/', '/shop', `/shop/${IDS.p1}`, '/cart', '/wishlist', '/track', `/track/${IDS.order}`, '/admin/login']) {
+    const res = await api(page, { raw: true });
+    assert.equal(res.status, 200, `${page} → ${res.status}`);
+  }
+  // app/loading.tsx makes pages stream, so notFound() renders the 404 UI with HTTP 200.
+  const missing = await api('/shop/not-a-uuid', { raw: true });
+  assert.ok([200, 404].includes(missing.status));
+  assert.match(missing.text, /Page Introuvable/);
+});
+
+test('cost_price and embeddings never reach anonymous clients (API and HTML)', async () => {
+  for (const url of ['/api/products', '/api/products?noLimit=true', `/api/products/${IDS.p1}`,
+    '/api/products?quiz=' + encodeURIComponent('homme|ovale|chic|moyen'), `/shop/${IDS.p1}`, '/shop', '/']) {
+    const res = await api(url, { raw: true });
+    assert.ok(res.status < 500, `${url} → ${res.status}`);
+    assert.doesNotMatch(res.text, /cost_price|"embedding"|custom_label_0/, `${url} exposes an internal field`);
+    assert.ok(!res.text.includes(COST_MARKER), `${url} leaks the cost price value`);
+  }
+  const list = await api('/api/products');
+  assert.ok(list.json.data.length >= 3);
+  assert.equal(list.json.data.find(p => p.id === IDS.p1).title, 'Aviator Test');
+  // Admins still get cost data for the product admin page. Employees do not.
+  const admin = await sessionCookie(USERS.admin.username);
+  const adminList = await api('/api/products', { cookie: admin.cookie });
+  assert.equal(Number(adminList.json.data.find(p => p.id === IDS.p1).cost_price), Number(COST_MARKER));
+  const employee = await sessionCookie(USERS.employee.username);
+  assert.ok(!(await api('/api/products', { cookie: employee.cookie })).text.includes(COST_MARKER));
+});
+
+test('public APIs used by the shop and cart keep working', async () => {
+  assert.equal((await api('/api/categories')).status, 200);
+  assert.equal((await api('/api/homepage-settings')).status, 200);
+  const cartOk = await api(`/api/products/${IDS.p1}`, { method: 'POST', body: [{ quantity: 1, colorId: 'black' }] });
+  assert.equal(cartOk.status, 200);
+  const cartStale = await api(`/api/products/${IDS.p1}`, { method: 'POST', body: [{ quantity: 1, colorId: 'transparent' }] });
+  assert.equal(cartStale.status, 409);
+  assert.equal((await api(`/api/products/${IDS.p1}/images`)).status, 200);
+  assert.equal((await api('/api/products/gallery-batch', { method: 'POST', body: { ids: [IDS.p1] } })).status, 200);
+  assert.equal((await api('/api/tracking/stats', { method: 'POST', body: { product_id: IDS.p1, event: 'view' } })).status, 200);
+  const device = 'device-test-0001';
+  assert.equal((await api('/api/wishlist', { method: 'POST', body: { device_id: device, product_id: IDS.p1, action: 'add' } })).status, 200);
+  assert.deepEqual((await api(`/api/wishlist?deviceId=${device}`)).json.product_ids, [IDS.p1]);
+  const feed = await api('/api/meta/feed', { raw: true });
+  assert.equal(feed.status, 200);
+  assert.match(feed.text, /<g:id>22222222-2222-4222-8222-222222222221<\/g:id>/);
+  assert.ok(!feed.text.includes(COST_MARKER));
+});
+
+test('legitimate admin workflow: create, edit, gallery, categories, delete', async () => {
+  const { cookie } = await sessionCookie(USERS.admin.username);
+  const created = await api('/api/products', { method: 'POST', cookie, body: { title: 'Admin Created', price: 80, stock: 3, cost_price: 20 } });
+  assert.equal(created.status, 201, created.text);
+  const id = created.json.data.id;
+  assert.equal((await api(`/api/products/${id}`, { method: 'PATCH', cookie, body: { title: 'Admin Edited', price: 90, stock: 4 } })).status, 200);
+  assert.equal((await api(`/api/products/${id}/images`, { method: 'POST', cookie, body: { image_url: 'https://assets.nyvara.com/g.webp', sort_order: 0 } })).status, 201);
+  assert.equal((await api('/api/categories', { method: 'POST', cookie, body: { name: 'Montres' } })).status, 201);
+  // The homepage form always sends every field (the route rejects missing ones, unchanged behavior).
+  const current = (await api('/api/homepage-settings')).json;
+  assert.equal((await api('/api/homepage-settings', { method: 'PUT', cookie, body: { ...current, hero_title: 'Titre' } })).status, 200);
+  assert.equal((await api(`/api/products/${id}`, { method: 'DELETE', cookie })).status, 200);
+  assert.equal((await db`SELECT count(*)::int AS n FROM products WHERE id = ${id}`)[0].n, 0);
+});
+
+test('legitimate employee workflow: list, update and edit orders', async () => {
+  const { cookie } = await sessionCookie(USERS.employee.username);
+  const list = await api('/api/orders?pageSize=5', { cookie });
+  assert.equal(list.status, 200);
+  assert.match(list.headers.get('cache-control'), /private, no-store/);
+  assert.equal((await api('/api/orders', { method: 'PATCH', cookie, body: { id: IDS.order, call_status: 'attempt_1' } })).status, 200);
+  assert.equal((await api('/api/orders/phone-history', { method: 'POST', cookie, body: { phones: ['98765432'] } })).status, 200);
+  assert.equal((await api('/api/orders/check-new', { cookie })).status, 200);
+  const [row] = await db`SELECT call_status FROM orders WHERE id = ${IDS.order}`;
+  assert.equal(row.call_status, 'attempt_1');
+});

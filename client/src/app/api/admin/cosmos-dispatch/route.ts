@@ -1,15 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { matchCity } from "@/app/api/cosmos/orders/route";
+import { authorize, isUuid, STAFF } from "@/lib/auth";
+import { COSMOS_BASE, cosmosToken } from "@/lib/cosmos";
 
-const COSMOS_BASE = 'https://api.cosmos.tn/api/v1';
-const COSMOS_TOKEN = process.env.COSMOS_API_TOKEN!;
-
+/** POST: staff only. Bulk-create Cosmos shipments for orders (preparation page). */
 export async function POST(req: NextRequest) {
+  const auth = await authorize(STAFF);
+  if (!auth.ok) return auth.response;
   try {
     const { orders } = await req.json();
 
-    if (!orders || !Array.isArray(orders) || orders.length === 0) {
+    if (!orders || !Array.isArray(orders) || orders.length === 0 || orders.length > 200
+      || !orders.every((order: { id?: unknown } | null) => order && isUuid(order.id))) {
       return NextResponse.json({ error: "Invalid or empty orders array provided." }, { status: 400 });
     }
 
@@ -42,7 +45,7 @@ export async function POST(req: NextRequest) {
       const res = await fetch(`${COSMOS_BASE}/orders`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${COSMOS_TOKEN}`,
+          'Authorization': `Bearer ${cosmosToken()}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(cosmosPayload),
@@ -58,7 +61,7 @@ export async function POST(req: NextRequest) {
               cosmos_label_url = ${delivery.labelUrl},
               cosmos_label_pdf_url = ${delivery.labelPdfUrl},
               cosmos_status = ${delivery.status || 'to-be-picked'}
-          WHERE id = ${order.id}
+          WHERE id = ${order.id}::uuid
         `;
         
         results.push({ id: order.id, success: true });

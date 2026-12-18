@@ -1,23 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { readCategoryConfig } from '@/lib/category-icons';
+import { ADMIN_ONLY, authorize, serverError } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
+/** GET: public category list (storefront filters, homepage). */
 export async function GET() {
   try {
     const rows = await sql`SELECT * FROM categories ORDER BY name ASC, id`;
     return NextResponse.json({ data: rows });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return serverError('GET /api/categories', err);
   }
 }
 
+/** PATCH: admin only. Reorder categories (the categories page is admin-only). */
 export async function PATCH(request: NextRequest) {
-  const role = request.cookies.get('nyvara_admin_session')?.value;
-  if (role !== 'admin' && role !== 'employee') {
-    return NextResponse.json({ error: 'Connexion requise.' }, { status: 401 });
-  }
+  const auth = await authorize(ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
 
   const body = await request.json().catch(() => null);
   const ids: unknown = body?.ids;
@@ -55,7 +56,10 @@ export async function PATCH(request: NextRequest) {
   }
 }
 
+/** POST: admin only. Create a category. */
 export async function POST(request: NextRequest) {
+  const auth = await authorize(ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
   try {
     const { name, homepage_config } = await request.json();
     if (typeof name !== 'string' || !name.trim()) return NextResponse.json({ error: 'Nom de catégorie requis.' }, { status: 400 });

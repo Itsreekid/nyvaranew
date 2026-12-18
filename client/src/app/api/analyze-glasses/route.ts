@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchProductImage, GeminiResponseError, readInlineImage, requestGeminiImage } from '@/lib/gemini-image';
 import { normalizeMorphology } from '@/lib/morphology';
+import { ADMIN_ONLY, authorize } from '@/lib/auth';
+
+// Fields the model must never supply: they would be fabricated claims.
+const FORBIDDEN_AI_FIELDS = ['rating_score', 'rating_count', 'rating', 'review_count', 'promo_badge', 'badge'];
 
 const buildSystemPrompt = () => {
-  return `You are an expert stylist and senior e-commerce copywriter for Nyvara, a premium Tunisian brand. Analyze the provided image of a product and return STRICT valid JSON — no Markdown fences, no extra keys, no commentary outside the JSON object.
+  return `You are an e-commerce copywriter for Nyvara, a Tunisian accessories brand. Describe ONLY what is visible in the provided product image and return STRICT valid JSON — no Markdown fences, no extra keys, no commentary outside the JSON object.
 
-Required schema (return ALL fields, use null if not applicable to this product category):
+Required schema (return ALL fields, use null if not applicable or not visible):
 {
   "name_suggestions": ["Nom reel axe sur le design", "Nom creatif", "Nom modele elegant"],
   "price_original": 89.900,
@@ -13,9 +17,6 @@ Required schema (return ALL fields, use null if not applicable to this product c
   "cost_price": 25.000,
   "stock_initial": 15,
   "gender": "unisex",
-  "promo_badge": "Offre Speciale",
-  "rating_score": 4.8,
-  "rating_count": 42,
   "highlights_bullets": "Ligne 1\nLigne 2\nLigne 3\nLigne 4",
   "full_description": "2 paragraphes marketing detaillant le style, le confort et les finitions.",
   "product_type": "Type du produit (ex: lunettes_solaires, montre, bague, etc.)",
@@ -40,14 +41,12 @@ Required schema (return ALL fields, use null if not applicable to this product c
 
 Rules:
 - name_suggestions: EXACTLY 3 distinct titles in FRENCH based on visible traits.
-- price_original: realistic TND price between 49.900 and 249.900. price_discounted must be lower. cost_price = roughly 25-35% of price_original.
-- stock_initial: realistic integer between 10 and 30.
+- price_original, price_discounted, cost_price, stock_initial: internal PLACEHOLDER suggestions for the administrator's form only (TND between 49.900 and 249.900; price_discounted lower; cost_price roughly 25-35% of price_original; stock integer 10-30). They are never shown to customers as facts.
 - gender: must be exactly "unisex", "homme", or "femme".
-- promo_badge: SHORT string max 30 chars IN FRENCH.
-- rating_score: float between 4.2 and 4.9. rating_count: integer between 20 and 200.
-- highlights_bullets: exactly 4 lines IN FRENCH separated by newline.
-- full_description: 2 French marketing paragraphs.
-- technical_specs: EXACTLY 6 entries as { key, value } objects describing the item's visible features in French. Never invent exact measurements or unverified materials.
+- NEVER output ratings, review counts, testimonials, popularity claims ("best-seller", "#1"), promotions or badges. Those fields do not exist in this schema.
+- highlights_bullets: exactly 4 lines IN FRENCH separated by newline, describing only visible design traits.
+- full_description: 2 French paragraphs about visible style and design only.
+- technical_specs: UP TO 6 entries as { key, value } objects describing ONLY visually verifiable features in French (e.g. shape, visible color, visible finish). NEVER state materials, UV/UV400 protection, polarization, lens category, certifications (CE, ISO…), warranty, water resistance, dimensions or weight — those cannot be verified from a photo. Return fewer entries rather than guessing.
 - style_vibe: MUST BE ONE OF: Retro | Minimaliste | Audacieux | Chic | Sport | Elegant
 - color_analysis.secondary_hex: null if the item is uniform in color.
 - frame_shape: IF THE PRODUCT IS EYEWEAR/GLASSES, MUST BE ONE OF: Rond Classique | Aviateur | Oeil-de-chat | Carree | Rectangulaire | Geometrique (otherwise null)
@@ -56,7 +55,10 @@ Rules:
 - Output ONLY the JSON object. No prefix, no suffix, no markdown.`;
 };
 
+/** POST: admin only (spends the paid Gemini quota). */
 export async function POST(req: NextRequest) {
+  const auth = await authorize(ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return NextResponse.json({ success: false, error: 'Google API key is missing' }, { status: 500 });
 
@@ -68,7 +70,9 @@ export async function POST(req: NextRequest) {
   }
   try {
     const image = typeof body.imageBase64 === 'string' ? readInlineImage(body.imageBase64) : await fetchProductImage(body.imageUrl);
-    const data = await requestGeminiImage(image, buildSystemPrompt(), apiKey);
+    const data = await requestGeminiImage(image, buildSystemPrompt(), apiKey) as Record<string, unknown>;
+    // Defense in depth: strip fabricated-claim fields even if the model returns them.
+    for (const field of FORBIDDEN_AI_FIELDS) delete data[field];
     return NextResponse.json({ success: true, data: { ...data, ...normalizeMorphology(data) } });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Analysis failed';

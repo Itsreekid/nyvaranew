@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Integration tests build into a separate folder so they never touch a dev/prod build.
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   compress: true, // Enable gzip/brotli compression
   
   images: {

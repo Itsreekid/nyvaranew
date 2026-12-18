@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
-
-const COSMOS_BASE = 'https://api.cosmos.tn/api/v1';
-const COSMOS_TOKEN = process.env.COSMOS_API_TOKEN!;
+import { authorize, STAFF } from '@/lib/auth';
+import { COSMOS_BASE, cosmosToken } from '@/lib/cosmos';
 const TERMINAL_CALL_STATUSES = new Set(['delivered', 'returned']);
 
 function resolveCallStatus(rawCosmosStatus: string, currentCallStatus: string | null): string {
@@ -53,7 +52,10 @@ function resolveCallStatus(rawCosmosStatus: string, currentCallStatus: string | 
 }
 
 
-export async function POST(req: NextRequest) {
+/** POST: staff only. Pull shipment statuses from Cosmos into orders. */
+export async function POST(_req: NextRequest) {
+  const auth = await authorize(STAFF);
+  if (!auth.ok) return auth.response;
   try {
     const rawOrders = await sql`
       SELECT id, cosmos_barcode, call_status, cosmos_status, last_synced_at
@@ -81,8 +83,8 @@ export async function POST(req: NextRequest) {
       barcodeToOrder[o.cosmos_barcode] = { id: o.id, call_status: o.call_status ?? null };
     }
 
-    const cosmosRes = await fetch(`${COSMOS_BASE}/orders?barcode=${barcodes.join(',')}`, {
-      headers: { 'Authorization': `Bearer ${COSMOS_TOKEN}`, 'Content-Type': 'application/json' },
+    const cosmosRes = await fetch(`${COSMOS_BASE}/orders?barcode=${barcodes.map(b => encodeURIComponent(String(b).trim())).join(',')}`, {
+      headers: { 'Authorization': `Bearer ${cosmosToken()}`, 'Content-Type': 'application/json' },
     });
     const cosmosData = await cosmosRes.json();
     if (!cosmosRes.ok) return NextResponse.json({ ok: false, error: cosmosData }, { status: cosmosRes.status });

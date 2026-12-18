@@ -1,0 +1,5 @@
+#!/bin/sh
+# NYVARA pre-commit secret scan. Enable once per clone:
+#   git config core.hooksPath .githooks
+# Never bypass it with --no-verify. Remove the secret instead.
+exec node "$(git rev-parse --show-toplevel)/client/scripts/check-secrets.mjs"

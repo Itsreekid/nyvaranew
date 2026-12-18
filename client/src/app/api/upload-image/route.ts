@@ -1,15 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { getR2Client } from '@/lib/r2';
+import { ADMIN_ONLY, authorize } from '@/lib/auth';
 import sharp from 'sharp';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const ALLOWED_FOLDERS = new Set(['products', 'gallery', 'colors']);
 const MAX_WIDTH = 1200;
 const WEBP_QUALITY = 80;
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 
-// ─── Route handler ────────────────────────────────────────────────────────────
+// ─── Route handler (admin only) ───────────────────────────────────────────────
 export async function POST(request: NextRequest) {
+  const auth = await authorize(ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
   try {
     const formData = await request.formData();
     
@@ -35,12 +39,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json({ error: 'File too large (max 15 MB).' }, { status: 413 });
+    }
+
     // Read the file into a buffer
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
     // ── Image Processing Pipeline (Sharp) ────────────────────────────────────
-    const processedBuffer = await sharp(buffer)
+    // limitInputPixels guards against decompression bombs.
+    const processedBuffer = await sharp(buffer, { limitInputPixels: 50_000_000 })
       .resize({
         width: MAX_WIDTH,
         withoutEnlargement: true, // Don't scale up smaller images
