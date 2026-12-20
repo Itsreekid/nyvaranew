@@ -18,7 +18,7 @@
   --color-error:      #C0392B;
   --color-success:    #27AE60;
 
-  --font-editorial:   var(--font-editorial, Georgia, serif);
+  --font-editorial:   var(--font-cormorant, Georgia, serif);
   --font-body:        var(--font-roboto, -apple-system, BlinkMacSystemFont, sans-serif);
 
   --radius-sm:    4px;
@@ -35,6 +35,42 @@
   --transition-slow:   500ms ease;
 
   --nav-height: 72px;
+  /* --announce-h: campaign bar above the navbar, set below when the layout marks html[data-announce]. */
+}
+
+html[data-announce] { --announce-h: 36px; }
+@media (max-width: 600px) { html[data-announce] { --announce-h: 32px; } }
+
+/* ─── Seasonal theme: Winter (ice) ──────────────────────────────
+   Set on <html data-season="winter"> by the root layout from the admin
+   theme setting (Accueil → Thème). Components read these tokens inside
+   :global(html[data-season='winter']) rules only, so the default theme
+   is untouched when winter is off.
+   Look: pale ice-white pages, steel-blue rounded hero/banner cards,
+   navy pill buttons, soft snow and a few crystal snowflakes. */
+html[data-season='winter'] {
+  --winter-midnight: #0F2747;   /* deep navy: text, primary buttons, footer */
+  --winter-navy:     #1D3F6E;
+  --winter-slate:    #3F6EA8;   /* steel blue */
+  --winter-gold:     #DCE9FA;   /* accent on blue surfaces (frost) */
+  --winter-gold-ink: #2D5C99;   /* accent on light surfaces */
+  --winter-ivory:    #EEF3FB;
+  --winter-frost:    #C9D9EE;
+  --winter-pearl:    #F3F6FC;   /* page background */
+  --winter-line:     #DCE5F2;   /* 1px borders on light surfaces */
+  --winter-burgundy: #C2405A;   /* promo badges */
+  /* Steel-blue "misty mountain" surface for the hero and the Boutique banner */
+  --winter-sky:
+    radial-gradient(ellipse 60% 55% at 78% 30%, rgba(255, 255, 255, .28), transparent 70%),
+    radial-gradient(ellipse 70% 45% at 20% 100%, rgba(220, 233, 250, .35), transparent 70%),
+    radial-gradient(ellipse 45% 60% at 100% 100%, rgba(255, 255, 255, .22), transparent 70%),
+    linear-gradient(160deg, #213F6E 0%, #34609A 42%, #5F8BC2 74%, #9DBBE2 100%);
+  --winter-glass: rgba(255, 255, 255, .14);
+  --winter-glass-line: rgba(255, 255, 255, .42);
+  --winter-shadow: 0 10px 30px rgba(31, 63, 110, .10);
+  /* Homepage sections below the hero */
+  --home-ivory: #EEF3FB;
+  --home-pearl: #F6F8FD;
 }
 
 /* ─── Reset ─────────────────────────────────────────────────── */

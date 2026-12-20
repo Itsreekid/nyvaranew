@@ -1,6 +1,6 @@
 .section {
   position: relative;
-  background: var(--color-cream-dark);
+  background: var(--home-pearl, var(--color-cream-dark));
   padding: 100px 0;
   overflow: hidden;
 }
@@ -131,3 +131,6 @@
 @media (prefers-reduced-motion: reduce) {
   .frameDisplay { animation: none; }
 }
+
+/* Winter (ice): same layout, navy and steel-blue instead of black and gold. */
+:global(html[data-season='winter']) .section { --color-black: var(--winter-midnight); --color-charcoal: var(--winter-navy); --color-gold: var(--winter-gold-ink); }

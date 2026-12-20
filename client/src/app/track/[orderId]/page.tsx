@@ -1,5 +1,6 @@
 'use client';
 
+import { returnStatuses, shipmentStatus } from '@/lib/shipment-status';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Hourglass, CheckCircle2, Package, Truck, Home } from 'lucide-react';
@@ -124,7 +125,7 @@ export default function TrackOrderPage() {
     );
   }
 
-  const status = order.cosmos_status?.trim().toLowerCase() || 'pending';
+  const status = shipmentStatus(order.cosmos_status);
   const courierLabels: Record<string, string> = {
     'to-be-picked': 'En attente de ramassage',
     'in-depot': 'Au dépôt Cosmos',
@@ -135,16 +136,7 @@ export default function TrackOrderPage() {
     'final-return': 'Retour finalisé',
     'return-stock': 'Retour au dépôt',
   };
-  const returned = [
-    'return-stock',
-    'received-return',
-    'return-in-transfer',
-    'final-return',
-    'returned',
-    'retourné',
-    'refused',
-    'rejected',
-  ].includes(status);
+  const returned = returnStatuses.has(status);
   const exception = returned
     ? 'Retour du colis'
     : status === 'cancelled'
@@ -153,7 +145,7 @@ export default function TrackOrderPage() {
         ? 'Vérification en cours'
         : null;
   let currentLevel = order.cosmos_barcode || status === 'confirmed' ? 2 : 1;
-  if (['delivered', 'livré'].includes(status)) currentLevel = 5;
+  if (status === 'delivered') currentLevel = 5;
   else if (
     ['in-delivery', 'in-transfer', 'in-depot', 'au dépôt', 'shipped', 'tentative 1', 'tentative 2'].includes(
       status,

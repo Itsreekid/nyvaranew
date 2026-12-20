@@ -1,3 +1,22 @@
+.pipeline {
+  background: white;
+  padding: 18px;
+  border: 1px solid var(--edge);
+  border-inline-start: 4px solid #bd9755;
+  border-radius: 12px;
+}
+.pipeline > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.pipeline strong {
+  display: block;
+  font-size: 20px;
+  color: #173c33;
+}
+.pipeline p a { margin: 0; }
+.controls button:disabled { opacity: .55; cursor: default; }
 .report {
   min-width: 0;
   border: 0;

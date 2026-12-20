@@ -100,3 +100,7 @@
   color: rgba(247, 243, 237, 0.4);
   text-align: center;
 }
+
+/* ═══ Winter (ice): deep navy footer with a soft frost glow ═══ */
+:global(html[data-season='winter']) .footer { background: radial-gradient(ellipse 60% 80% at 85% 0%, rgba(95, 139, 194, .35), transparent 70%), linear-gradient(170deg, var(--winter-navy), var(--winter-midnight)); color: var(--winter-ivory); }
+:global(html[data-season='winter']) .bottom { border-top-color: rgba(220, 233, 250, .14); color: rgba(220, 233, 250, .55); }

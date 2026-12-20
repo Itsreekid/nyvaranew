@@ -49,7 +49,7 @@
   gap: 32px;
   align-items: start;
 }
-.sidebar { position: sticky; top: calc(var(--nav-height) + 20px); }
+.sidebar { position: sticky; top: calc(var(--nav-height) + var(--announce-h, 0px) + 20px); }
 .main {}
 
 @media (max-width: 768px) {
@@ -134,3 +134,69 @@
   }
 }
 
+/* ═══ Winter (ice) — html[data-season='winter'] ═══════════════════
+   Rounded steel-blue banner card with snow and a crystal snowflake,
+   pale ice page, navy pill pagination. Nothing applies when winter is off. */
+.seasonWinter { display: none; }
+:global(html[data-season='winter']) .seasonDefault { display: none; }
+:global(html[data-season='winter']) .seasonWinter { display: inline; }
+
+.pageHeader { position: relative; isolation: isolate; }
+.pageHeaderInner { position: relative; z-index: 1; }
+
+:global(html[data-season='winter']) .page { background: var(--winter-pearl); }
+:global(html[data-season='winter']) .pageHeader {
+  background: var(--winter-sky);
+  margin: 12px 12px 0;
+  border-radius: 26px;
+  padding: 24px 0 22px;
+  overflow: hidden;
+  box-shadow: var(--winter-shadow);
+}
+:global(html[data-season='winter']) .eyebrow {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid var(--winter-glass-line);
+  border-radius: 999px;
+  background: var(--winter-glass);
+  color: #fff;
+  letter-spacing: .2em;
+  font-size: 10.5px;
+  margin-bottom: 12px;
+}
+:global(html[data-season='winter']) .eyebrow::before { content: '❄'; margin-inline-end: 7px; }
+:global(html[data-season='winter']) .pageTitle {
+  color: #fff;
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  margin-bottom: 8px;
+}
+:global(html[data-season='winter']) .pageSubtitle { color: var(--winter-gold); line-height: 1.55; }
+:global(html[data-season='winter']) .quizPreferences dt { color: var(--winter-gold); }
+:global(html[data-season='winter']) .quizPreferences dd { color: #fff; }
+:global(html[data-season='winter']) .pageHeader .paginationBtn { color: #fff; border-color: var(--winter-glass-line); background: var(--winter-glass); }
+:global(html[data-season='winter']) .pageHeader .paginationBtn:hover:not(:disabled) { border-color: #fff; color: #fff; background: rgba(255, 255, 255, .24); }
+
+:global(html[data-season='winter']) .pagination { border-top-color: var(--winter-line); }
+:global(html[data-season='winter']) .paginationBtn {
+  min-height: 44px;
+  padding-inline: 22px;
+  border-color: var(--winter-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--winter-midnight);
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+:global(html[data-season='winter']) .paginationBtn:hover:not(:disabled) { background: var(--winter-midnight); border-color: var(--winter-midnight); color: #fff; }
+:global(html[data-season='winter']) .paginationBtn:focus-visible { outline: 2px solid var(--winter-slate); outline-offset: 2px; }
+
+@media (max-width: 768px) {
+  :global(html[data-season='winter']) .pageHeader { margin: 8px 8px 0; border-radius: 20px; padding: 14px 0 13px; }
+  :global(html[data-season='winter']) .eyebrow { margin-bottom: 6px; padding: 4px 11px; }
+  :global(html[data-season='winter']) .pageTitle { font-size: 1.8rem; margin-bottom: 4px; }
+  :global(html[data-season='winter']) .pageSubtitle { font-size: 12.5px; line-height: 1.45; }
+  :global(html[data-season='winter']) .content { padding-top: 20px; }
+}
+/* Two product columns on phones whenever space permits (matches the cards' mobile layout). */
+@media (max-width: 480px) and (min-width: 340px) {
+  :global(html[data-season='winter']) .gridSkeleton { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+}

@@ -160,6 +160,32 @@
 }
 
 /* ── Delivery Status Badges ── */
+.tracking {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  margin-bottom: 5px;
+  color: inherit;
+  text-decoration: none;
+}
+.tracking small { font-size: 11px; overflow-wrap: anywhere; opacity: .82; }
+.tracking:hover small { text-decoration: underline; }
+.shipment {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.shipment svg { flex-shrink: 0; }
+.shipmentActive { color: #913b08; background: #ffedd5; border: 1px solid #fdba74; }
+.shipmentDone { color: #fff; background: #087347; border: 1px solid #06633c; }
+.shipmentReturn { color: #a01421; background: #fee2e2; border: 1px solid #fca5a5; }
+
 .deliveryBadge {
   display: inline-block;
   padding: 3px 10px;

@@ -47,3 +47,13 @@
     background-position: -200% 0;
   }
 }
+
+/* ═══ Midnight Winter: visible neutral shimmer on the pearl background ═══ */
+:global(html[data-season='winter']) .skeletonCard { background: #fff; border: 1px solid var(--winter-line); border-radius: 18px; }
+:global(html[data-season='winter']) :is(.skeletonImage, .skeletonTitle, .skeletonPrice) {
+  background: linear-gradient(90deg, #E9EFF8 25%, #F4F7FC 50%, #E9EFF8 75%);
+  background-size: 200% 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-season='winter']) :is(.skeletonImage, .skeletonTitle, .skeletonPrice) { animation: none; }
+}

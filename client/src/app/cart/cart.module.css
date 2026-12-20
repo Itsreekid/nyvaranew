@@ -84,7 +84,7 @@
   padding: 28px;
   box-shadow: var(--shadow-card);
   position: sticky;
-  top: calc(var(--nav-height) + 20px);
+  top: calc(var(--nav-height) + var(--announce-h, 0px) + 20px);
 }
 .summaryTitle {
   font-family: var(--font-editorial);

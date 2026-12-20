@@ -88,3 +88,11 @@
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 .hiddenText { opacity: 0; }
+
+/* ═══ Winter (ice): navy pills, steel-blue accents ═══ */
+:global(html[data-season='winter']) .btn:focus-visible { outline-color: var(--winter-slate); }
+:global(html[data-season='winter']) .primary { background: var(--winter-midnight); border-color: var(--winter-midnight); }
+:global(html[data-season='winter']) .primary:hover:not(:disabled) { background: var(--winter-navy); box-shadow: 0 8px 22px rgba(15, 39, 71, .25); }
+:global(html[data-season='winter']) .secondary { color: var(--winter-midnight); border-color: var(--winter-line); background: #fff; }
+:global(html[data-season='winter']) .secondary:hover:not(:disabled) { background: var(--winter-midnight); border-color: var(--winter-midnight); color: #fff; }
+:global(html[data-season='winter']) .gold { background: var(--winter-slate); border-color: var(--winter-slate); color: #fff; }

@@ -29,7 +29,7 @@ export const ROUTE_POLICY: Record<string, Partial<Record<'GET' | 'POST' | 'PUT' 
   '/api/products/gallery-batch':   { POST: 'public' },                             // image URLs only
   '/api/categories':               { GET: 'public', POST: 'admin', PATCH: 'admin' },
   '/api/categories/[id]':          { PATCH: 'admin', DELETE: 'admin' },
-  '/api/homepage-settings':        { GET: 'public', PUT: 'admin' },
+  '/api/homepage-settings':        { GET: 'public', PUT: 'admin', PATCH: 'admin' },
   '/api/orders':                   { GET: 'staff', POST: 'public', PATCH: 'staff' }, // POST: checkout. Staff manual-order mode requires a session
   '/api/orders/[orderId]':         { GET: 'public' },                              // capability: random order UUID → tracking stage only
   '/api/orders/check-new':         { GET: 'staff' },

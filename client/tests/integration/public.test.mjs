@@ -6,6 +6,27 @@ import { api, db, sessionCookie } from './helpers.mjs';
 
 after(() => db.end());
 
+test('homepage theme is admin-only, reversible and independent of hero settings', async () => {
+  const path = '/api/homepage-settings';
+  const { cookie } = await sessionCookie(USERS.admin.username);
+  const employee = await sessionCookie(USERS.employee.username);
+  const patch = (cookie, active_theme) => api(path, { method: 'PATCH', cookie, body: { active_theme } });
+  const original = (await api(path)).json;
+  const next = original.active_theme === 'winter' ? 'default' : 'winter';
+  assert.equal((await patch(undefined, next)).status, 401);
+  assert.equal((await patch(employee.cookie, next)).status, 403);
+  assert.equal((await patch(cookie, 'invalid')).status, 400);
+  assert.equal((await api(path)).json.active_theme, original.active_theme);
+  try {
+    assert.equal((await patch(cookie, next)).status, 200);
+    assert.equal((await api(path)).json.hero_title, original.hero_title);
+    assert.equal((await api(path, { method: 'PUT', cookie, body: original })).status, 200);
+    assert.equal((await api(path)).json.active_theme, next);
+  } finally {
+    assert.equal((await patch(cookie, original.active_theme)).status, 200);
+  }
+});
+
 test('storefront pages render', async () => {
   for (const page of ['/', '/shop', `/shop/${IDS.p1}`, '/cart', '/wishlist', '/track', `/track/${IDS.order}`, '/admin/login']) {
     const res = await api(page, { raw: true });

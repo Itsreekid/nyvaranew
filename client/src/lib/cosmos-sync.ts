@@ -1,27 +1,11 @@
 import { sql } from '@/lib/db';
 import { COSMOS_BASE, cosmosToken } from '@/lib/cosmos';
 
-function resolveCallStatus(rawCosmosStatus: string, currentCallStatus: string | null): string {
-  const cosmos = rawCosmosStatus?.toLowerCase().trim();
+import { finalStatusCodes, returnStatuses, shipmentStatus } from './shipment-status';
+
+function resolveCallStatus(cosmos: string, currentCallStatus: string | null): string {
   const current = currentCallStatus || 'pending';
-
-  // ── Determine terminal outcome from Cosmos status ──────────────────────────
-  let terminalOutcome: 'delivered' | 'returned' | null = null;
-
-  if (cosmos === 'delivered') {
-    terminalOutcome = 'delivered';
-  } else if (
-    [
-      'return-stock',
-      'received-return',
-      'return-in-transfer',
-      'final-return',
-      'rejected', // Cosmos "rejected" = customer refused the package at door → return
-      'refused', // alternative spelling some APIs use
-    ].includes(cosmos)
-  ) {
-    terminalOutcome = 'returned';
-  }
+  const terminalOutcome = cosmos === 'delivered' ? 'delivered' : returnStatuses.has(cosmos) ? 'returned' : null;
 
   // ── If current status is still in a call-center manual state, only apply
   //    terminal outcomes (never let Cosmos override a human decision mid-flow) ─
@@ -42,7 +26,7 @@ function resolveCallStatus(rawCosmosStatus: string, currentCallStatus: string | 
   if (current === 'confirmed' || current === 'packed') {
     if (terminalOutcome) return terminalOutcome;
     // Still in transit → show as packed
-    if (['to-be-picked', 'in-depot', 'in-delivery', 'to-be-verified', 'in-transfer'].includes(cosmos))
+    if (['packed', 'shipped', 'to-be-picked', 'in-depot', 'in-delivery', 'to-be-verified', 'in-transfer'].includes(cosmos))
       return 'packed';
     return current;
   }
@@ -64,26 +48,46 @@ type Shipment = {
   last_synced_at: Date | null;
 };
 
-type CarrierRow = { barcode?: unknown; id?: unknown; status?: unknown };
-const active = new Map<string, Promise<number>>();
+type CarrierRow = { barcode?: unknown; integrationBarcode?: unknown; id?: unknown; status?: unknown };
+const active = new Map<string, ReturnType<typeof refreshBatch>>();
+
+function matches(row: CarrierRow, code: string) {
+  if (!row || typeof row !== 'object') return false;
+  if ([row.barcode, row.integrationBarcode, row.id].some(value =>
+    (typeof value === 'string' || typeof value === 'number') && String(value).trim() === code
+  )) return true;
+  // Only Cosmos order IDs have a defined numeric padding convention.
+  const id = String(row.id ?? '').trim();
+  return /^\d{1,12}$/.test(code) && /^\d{1,12}$/.test(id) && code.padStart(12, '0') === id.padStart(12, '0');
+}
 
 async function refreshBatch(batch: Shipment[]) {
-  const byCode = new Map(batch.map((order) => [order.cosmos_barcode.trim(), order]));
-  const codes = Array.from(byCode.keys(), encodeURIComponent).join(',');
-  const response = await fetch(`${COSMOS_BASE}/orders?barcode=${codes}`, {
+  const codes = batch.map(order => encodeURIComponent(order.cosmos_barcode.trim())).join(',');
+  const response = await fetch(`${COSMOS_BASE}/orders?page=1&limit=100&barcode=${codes}`, {
     headers: { Authorization: `Bearer ${cosmosToken()}` },
     signal: AbortSignal.timeout(5000),
     cache: 'no-store',
   });
   if (!response.ok) throw new Error('Cosmos HTTP ' + response.status);
-  const { data } = await response.json();
-  const rows: CarrierRow[] = Array.isArray(data) ? data : [data];
-  let updated = 0;
-  for (const row of rows) {
-    const code = String(row?.barcode || row?.id || '').trim();
-    const order = byCode.get(code);
-    if (!order || typeof row.status !== 'string' || !row.status.trim()) continue;
-    const status = row.status.trim().toLowerCase();
+  const payload = await response.json();
+  if (payload?.success === false || !Array.isArray(payload?.data)) {
+    throw new Error('Réponse Cosmos invalide');
+  }
+  const rows: CarrierRow[] = payload.data;
+  const result = { updated: 0, missing: 0, invalid: 0, conflicts: 0 };
+  for (const order of batch) {
+    const candidates = rows.filter(row => matches(row, order.cosmos_barcode.trim()));
+    if (!candidates.length) {
+      result.missing++;
+      continue;
+    }
+    const [row] = candidates;
+    if (candidates.length !== 1 || typeof row.status !== 'string' || !row.status.trim()
+      || batch.some(other => other !== order && matches(row, other.cosmos_barcode.trim()))) {
+      result.invalid++;
+      continue;
+    }
+    const status = shipmentStatus(row.status);
     const call = resolveCallStatus(status, order.call_status);
     const saved = await sql`
       UPDATE orders SET cosmos_status = ${status}, call_status = ${call}, last_synced_at = now()
@@ -91,22 +95,27 @@ async function refreshBatch(batch: Shipment[]) {
         AND call_status IS NOT DISTINCT FROM ${order.call_status}
         AND cosmos_status IS NOT DISTINCT FROM ${order.cosmos_status}
       RETURNING id`;
-    updated += saved.length;
-    byCode.delete(code);
+    if (saved.length) result.updated++;
+    else result.conflicts++;
   }
-  return updated;
+  return result;
 }
 
-export async function syncShipments(orderId?: string, force = false) {
+export async function syncShipments(orderId?: string, force = false, month?: string, after?: string) {
+  const paginate = Boolean(month) || after !== undefined;
   const orders = await sql<Shipment[]>`
     SELECT id, cosmos_barcode, cosmos_status, call_status, last_synced_at FROM orders
     WHERE nullif(trim(cosmos_barcode),'') IS NOT NULL
-      AND coalesce(lower(trim(cosmos_status)), '') NOT IN ('delivered','livré','final-return','received-return','retourné','returned')
+      AND replace(coalesce(lower(trim(cosmos_status)), ''), '_', '-') <> ALL(${finalStatusCodes}::text[])
       AND (${force} OR last_synced_at IS NULL OR last_synced_at < now() - interval '2 minutes')
       ${orderId ? sql`AND id = ${orderId}::uuid` : sql``}
-    ORDER BY last_synced_at NULLS FIRST, created_at DESC, id LIMIT 100`;
+      ${month ? sql`AND created_at >= (${month + '-01'}::timestamp AT TIME ZONE 'Africa/Tunis')
+        AND created_at < ((${month + '-01'}::date + interval '1 month') AT TIME ZONE 'Africa/Tunis')` : sql``}
+      ${after ? sql`AND id > ${after}::uuid` : sql``}
+    ORDER BY ${paginate ? sql`id` : sql`last_synced_at NULLS FIRST, created_at DESC, id`} LIMIT 100`;
   if (orders.length && !cosmosToken()) throw new Error('COSMOS_API_TOKEN absent');
   let updatedCount = 0;
+  const issues = { missing: 0, invalid: 0, conflicts: 0 };
   for (let i = 0; i < orders.length; i += 10) {
     const batch = orders.slice(i, i + 10);
     const key = batch.map((order) => order.id).join(',');
@@ -115,7 +124,34 @@ export async function syncShipments(orderId?: string, force = false) {
       pending = refreshBatch(batch).finally(() => active.delete(key));
       active.set(key, pending);
     }
-    updatedCount += await pending;
+    const result = await pending;
+    updatedCount += result.updated;
+    issues.missing += result.missing;
+    issues.invalid += result.invalid;
+    issues.conflicts += result.conflicts;
   }
-  return { updatedCount, unmatched: orders.length - updatedCount };
+  const next = paginate && orders.length === 100 ? orders[99].id : null;
+  return { updatedCount, unmatched: orders.length - updatedCount, issues, next };
+}
+
+// Walk all months by stable ID, including archives. A missing carrier row must
+// never prevent later pages from being checked.
+let polling = false;
+export function startCosmosPolling() {
+  if (polling) return;
+  polling = true;
+  let cursor = '';
+  async function poll() {
+    let delay = 120_000;
+    try {
+      const { next } = await syncShipments(undefined, false, undefined, cursor);
+      cursor = next ?? '';
+      if (next) delay = 5000;
+    } catch {
+      console.warn('[Cosmos] Synchronisation automatique indisponible. Nouvelle tentative dans deux minutes.');
+    } finally {
+      setTimeout(poll, delay).unref();
+    }
+  }
+  setTimeout(poll, 5000).unref();
 }

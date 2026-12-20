@@ -1,0 +1,82 @@
+/* Homepage product rows: title, "Voir tout", arrows, horizontally scrolling cards. */
+.rows { background: var(--color-cream); padding: 8px 0 clamp(32px, 5vw, 64px); }
+.row { max-width: 1280px; margin: 0 auto; padding: clamp(18px, 2.6vw, 30px) 24px 0; scroll-margin-top: calc(var(--nav-height) + var(--announce-h, 0px) + 16px); }
+.header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.header h2 { font: 500 clamp(1.5rem, 2.6vw, 2.15rem)/1.1 var(--font-editorial); color: var(--color-black); }
+.tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.viewAll { display: inline-flex; align-items: center; gap: 6px; margin-inline-end: 6px; font-size: 13px; font-weight: 600; color: #6B4F2D; }
+.viewAll:hover { color: var(--color-black); }
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--color-cream-dark);
+  background: #fff;
+  color: var(--color-black);
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.arrow:hover { background: var(--color-black); border-color: var(--color-black); color: #fff; }
+:dir(rtl) :is(.arrow, .viewAll) svg { transform: scaleX(-1); }
+.track {
+  list-style: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * 16px) / 4);
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 12px;
+  scrollbar-width: none;
+}
+.track::-webkit-scrollbar { display: none; }
+.track > li { min-width: 0; scroll-snap-align: start; }
+.placeholder { aspect-ratio: 3 / 4.4; border-radius: 16px; background: #EFE7DA; }
+.row :is(a, button):focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+
+@media (max-width: 1100px) { .track { grid-auto-columns: calc((100% - 2 * 16px) / 3); } }
+@media (max-width: 860px)  { .track { grid-auto-columns: calc((100% - 14px) / 2.2); gap: 14px; } }
+@media (max-width: 600px) {
+  .row { padding-inline: 14px; }
+  .track { grid-auto-columns: 46%; gap: 10px; }
+  .arrow { display: none; }
+  .viewAll { margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .arrow { transition: none; } }
+
+/* Winter (ice) */
+:global(html[data-season='winter']) .rows { background: var(--winter-pearl); }
+:global(html[data-season='winter']) .header h2 { color: var(--winter-midnight); }
+:global(html[data-season='winter']) .viewAll { color: var(--winter-gold-ink); }
+:global(html[data-season='winter']) .arrow { border-color: var(--winter-line); color: var(--winter-midnight); }
+:global(html[data-season='winter']) .arrow:hover { background: var(--winter-midnight); border-color: var(--winter-midnight); color: #fff; }
+:global(html[data-season='winter']) .placeholder { background: #E6EDF8; border-radius: 18px; }
+:global(html[data-season='winter']) .row :is(a, button):focus-visible { outline-color: var(--winter-slate); }
+
+/* Featured pack row (admin → Campagne & Pack): framed in a dark gold panel. */
+.featured {
+  margin: clamp(18px, 2.6vw, 30px) auto 6px;
+  padding: 22px 24px 10px;
+  max-width: calc(1280px - 48px);
+  border-radius: 24px;
+  background: radial-gradient(circle at 85% 0%, #3A2C18, #0F0D0A 60%);
+  box-shadow: 0 0 0 1px rgba(201, 169, 110, .3), 0 18px 40px rgba(13, 12, 10, .12);
+}
+.featured .header h2 { display: flex; align-items: center; gap: 10px; color: #F7F3ED; }
+.featuredIcon { color: var(--color-gold); flex-shrink: 0; }
+.featured .viewAll { color: var(--color-gold-light); }
+.featured .viewAll:hover { color: #fff; }
+.featured .arrow { background: transparent; border-color: rgba(201, 169, 110, .4); color: #F7F3ED; }
+.featured .arrow:hover { background: var(--color-gold); border-color: var(--color-gold); color: #0A0A0A; }
+.featured .placeholder { background: rgba(255, 255, 255, .07); }
+@media (max-width: 1328px) { .featured { margin-inline: 24px; } }
+@media (max-width: 600px) { .featured { margin-inline: 10px; padding: 18px 12px 6px; border-radius: 20px; } }
+:global(html[data-season='winter']) .featured {
+  background: radial-gradient(circle at 85% 0%, var(--winter-slate), var(--winter-midnight) 62%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), var(--winter-shadow);
+}
+:global(html[data-season='winter']) .featured .header h2 { color: #fff; }
+:global(html[data-season='winter']) :is(.featuredIcon, .featured .viewAll) { color: var(--winter-gold); }
+:global(html[data-season='winter']) .featured .arrow { border-color: rgba(255, 255, 255, .35); color: #fff; }
+:global(html[data-season='winter']) .featured .arrow:hover { background: #fff; color: var(--winter-midnight); }

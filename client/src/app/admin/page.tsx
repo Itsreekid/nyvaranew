@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { syncWarning } from '@/lib/shipment-status';
 import { defaults, campaign, validInputs, type Inputs } from '@/lib/monthly-report';
 import Link from 'next/link';
 import { RefreshCw, Wallet, Truck, Users, Megaphone } from 'lucide-react';
@@ -20,6 +21,11 @@ type Report = {
   month: string;
   orders: number;
   lifetime: number;
+  open_count: number;
+  open_value: number | null;
+  open_cost: number | null;
+  no_tracking: number;
+  awaiting_sync: number;
   delivered: number;
   returned: number;
   incomplete: number;
@@ -141,6 +147,8 @@ function Dashboard({ data: d, setDirty }: { data: Report; setDirty: (dirty: bool
   const period = d.weeks.find(week => week.first_day === selectedWeek) ?? d;
   const resolved = period.delivered + period.returned;
   const closed = d.delivered + d.returned;
+  const potential = d.open_value === null || d.open_cost === null
+    ? null : d.open_value - d.open_cost - d.open_count * Number(inputs.delivery || 8);
   const maxSales = Math.max(1, ...d.weeks.map((w) => w.sales));
   const partial = inputs.campaigns.some((item) => !item.spend) || !inputs.refunds || !inputs.expenses;
   return (
@@ -150,6 +158,21 @@ function Dashboard({ data: d, setDirty }: { data: Report; setDirty: (dirty: bool
         <button type="button" disabled={!changed || saving} onClick={save}>Enregistrer le mois</button>
       </div>
       <fieldset className={styles.report} disabled={saving}>
+      {d.open_count > 0 && (
+        <section className={styles.pipeline}>
+          <h2>Commandes en cours · {d.open_count}</h2>
+          <div>
+            <span>Valeur des commandes <strong>{money(d.open_value)}</strong></span>
+            <span>Coût des produits <strong>{money(d.open_cost)}</strong></span>
+            <span>Marge si tout est livré <strong>{money(potential)}</strong></span>
+          </div>
+          <p>Préparation, acheminement et vérification. Marge après livraison, avant publicité et autres charges.</p>
+          {d.open_cost === null && <p>Coûts d’achat ou articles manquants. Marge prévisionnelle indisponible.</p>}
+          {d.no_tracking > 0 && <p>{d.no_tracking} sans code de suivi. <Link href="/admin/orders">Vérifier les commandes</Link></p>}
+          {d.awaiting_sync > 0 && <p>{d.awaiting_sync} avec suivi Cosmos en attente du résultat de livraison.</p>}
+          {!closed && <p className={styles.alert}>Aucune livraison ni aucun retour enregistré pour ce mois. Le taux de retour sera disponible dès la première issue connue.</p>}
+        </section>
+      )}
       <div className={styles.metrics}>
         <article>
           <span>Ventes livrées</span>
@@ -467,6 +490,38 @@ export default function AdminDashboardPage() {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMessage, setSyncMessage] = useState('');
+  async function syncMonth() {
+    if (syncing || dirty) return;
+    setSyncing(true);
+    let updated = 0;
+    let unmatched = 0;
+    const issues = { missing: 0, invalid: 0, conflicts: 0 };
+    let cursor = '';
+    try {
+      do {
+        setSyncMessage('Vérification Cosmos… ' + (updated + unmatched) + ' colis traités');
+        const params = new URLSearchParams({ month, force: '1' });
+        if (cursor) params.set('after', cursor);
+        const response = await fetch('/api/cosmos/sync?' + params, { method: 'POST' });
+        const batch = await response.json();
+        if (!response.ok || !batch.ok) throw new Error();
+        updated += batch.updatedCount;
+        unmatched += batch.unmatched;
+        issues.missing += batch.issues.missing;
+        issues.invalid += batch.issues.invalid;
+        issues.conflicts += batch.issues.conflicts;
+        cursor = batch.next;
+      } while (cursor);
+      setSyncMessage(`Cosmos · ${updated} statuts vérifiés. ${syncWarning(issues)}`);
+    } catch {
+      setSyncMessage('Synchronisation incomplète. Vérifiez la connexion à Cosmos et le jeton du transporteur.');
+    } finally {
+      setSyncing(false);
+      setRefresh(n => n + 1);
+    }
+  }
   const [refresh, setRefresh] = useState(0);
   const [data, setData] = useState<Report | null>(null);
   const [failed, setFailed] = useState(false);
@@ -495,21 +550,26 @@ export default function AdminDashboardPage() {
         <div className={styles.controls}>
           <input
             type="month"
+            disabled={syncing}
             aria-label="Mois du rapport"
             value={month}
             onChange={(e) => {
-              if (e.target.value && canLeave()) setMonth(e.target.value);
+              if (e.target.value && canLeave()) { setSyncMessage(''); setMonth(e.target.value); }
             }}
           />
-          <button onClick={() => { if (canLeave()) setRefresh((n) => n + 1); }}>
+          {!!data?.awaiting_sync && <button disabled={syncing || dirty} onClick={syncMonth}>
+            <Truck size={16} /> Synchroniser Cosmos
+          </button>}
+          <button disabled={syncing} onClick={() => { if (canLeave()) setRefresh((n) => n + 1); }}>
             <RefreshCw size={16} /> Actualiser
           </button>
         </div>
       </header>
+      {syncMessage && <p role="status">{syncMessage}</p>}
       {failed ? (
         <p role="alert">Chargement impossible. Cliquez sur Actualiser pour réessayer.</p>
       ) : data?.month === month ? (
-        <Dashboard key={month} data={data} setDirty={setDirty} />
+        <div inert={syncing}><Dashboard key={month} data={data} setDirty={setDirty} /></div>
       ) : (
         <p role="status">Chargement du bilan…</p>
       )}

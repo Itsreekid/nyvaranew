@@ -15,7 +15,15 @@ import { useCategories } from '@/hooks/useOrders';
 import { useLanguage } from '@/context/LanguageContext';
 import { getTranslation } from '@/locales/dictionary';
 import type { ProductFilters, SortOption } from '@/types';
+import WinterAir from '@/components/seasonal/WinterAir';
+import WinterFlakes from '@/components/seasonal/WinterFlakes';
 import styles from './shop.module.css';
+
+// Midnight Winter banner texts (shown only when <html data-season="winter">, by CSS: no flash, no extra request).
+const WINTER_COPY = {
+  fr: { eyebrow: 'ÉDITION HIVER 2027', subtitle: 'Découvrez notre sélection de lunettes, montres et accessoires.' },
+  ar: { eyebrow: 'إصدار شتاء 2027', subtitle: 'اكتشف تشكيلتنا من النظارات والساعات والإكسسوارات.' },
+} as const;
 
 const ProductGrid = dynamic(() => import('@/components/shop/ProductGrid'), {
   loading: () => (
@@ -121,11 +129,16 @@ function ShopContent() {
     <div className={styles.page}>
       {/* Page header */}
       <div className={styles.pageHeader}>
+        <WinterAir /><WinterFlakes variant="right" />
         <div className={styles.pageHeaderInner}>
-          <p className={styles.eyebrow}>{t('shop.subtitle')}</p>
+          <p className={styles.eyebrow}>
+            <span className={styles.seasonDefault}>{t('shop.subtitle')}</span>
+            <span className={styles.seasonWinter}>{WINTER_COPY[language === 'fr' ? 'fr' : 'ar'].eyebrow}</span>
+          </p>
           <h1 className={styles.pageTitle}>{t('shop.title')}</h1>
           <p className={styles.pageSubtitle}>
-            {t('shop.desc')}
+            <span className={styles.seasonDefault}>{t('shop.desc')}</span>
+            <span className={styles.seasonWinter}>{WINTER_COPY[language === 'fr' ? 'fr' : 'ar'].subtitle}</span>
           </p>
         </div>
       </div>
@@ -229,6 +242,7 @@ function QuizResults({ token, quiz }: { token: string; quiz: MorphologyQuiz }) {
   return (
     <div className={styles.page}>
       <header className={styles.pageHeader}>
+        <WinterAir /><WinterFlakes variant="right" />
         <div className={styles.pageHeaderInner}>
           <h1 className={styles.pageTitle}>{fr ? 'Vos montures recommandées' : 'الإطارات اللي تناسبك'}</h1>
           <dl className={styles.quizPreferences}>
@@ -290,6 +304,7 @@ function ShopView() {
   return (
     <div className={styles.page}>
       <header className={styles.pageHeader}>
+        <WinterAir /><WinterFlakes variant="right" />
         <div className={styles.pageHeaderInner}>
           <h1 className={styles.pageTitle}>{language === 'fr' ? 'Vos montures recommandées' : 'الإطارات اللي تناسبك'}</h1>
           <p className={styles.pageSubtitle} role="alert">

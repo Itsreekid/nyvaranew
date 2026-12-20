@@ -1,0 +1,30 @@
+/* Winter snow. Hidden unless <html data-season="winter">. */
+.air { display: none; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+:global(html[data-season='winter']) .air { display: block; }
+
+.air i {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 35%, rgba(255, 255, 255, 0) 75%);
+  opacity: .55;
+}
+
+/* Slow fall and sway on capable screens. */
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) and (update: fast) {
+  .air i { animation: fall linear infinite; }
+}
+@keyframes fall {
+  0%   { opacity: 0;   transform: translate(0, -40px); }
+  15%  { opacity: .7; }
+  50%  { transform: translate(10px, 40px); }
+  85%  { opacity: .6; }
+  100% { opacity: 0;   transform: translate(-6px, 120px); }
+}
+
+@media (max-width: 900px) {
+  .air i:nth-child(n+11) { display: none; }
+}
+@media (prefers-reduced-motion: reduce), (update: slow) {
+  .air { display: none !important; }
+}

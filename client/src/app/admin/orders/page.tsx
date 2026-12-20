@@ -1,5 +1,7 @@
 'use client';
 
+import { syncWarning as describeSyncIssues } from '@/lib/shipment-status';
+import ShipmentLabel from '@/components/admin/ShipmentLabel';
 import { isAiOrder } from '@/lib/orders/ai-marker';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import Image from 'next/image';
@@ -15,30 +17,6 @@ import adminStyles from '../admin.module.css';
 import styles from './orders.module.css';
 
 const AUTO_SYNC_INTERVAL = 2 * 60 * 1000;
-
-const DELIVERY_STATUS: Record<string, { label: string; cls: string }> = {
-  pending:              { label: 'En attente',    cls: 'pending'    },
-  'to-be-picked':       { label: 'À ramasser',    cls: 'picking'    },
-  'in-depot':           { label: 'Au dépôt',      cls: 'depot'      },
-  'in-delivery':        { label: 'En livraison',  cls: 'delivering' },
-  'to-be-verified':     { label: 'À vérifier',    cls: 'verify'     },
-  'return-stock':       { label: 'Retour dépôt',  cls: 'returned'   },
-  delivered:            { label: 'Livré ✓',       cls: 'delivered'  },
-  'final-return':       { label: 'Retour final',  cls: 'returned'   },
-  'received-return':    { label: 'Retour reçu',   cls: 'returned'   },
-  'in-transfer':        { label: 'Inter-dépôt',   cls: 'transit'    },
-  'return-in-transfer': { label: 'Inter-retour',  cls: 'returned'   },
-};
-
-function ShipmentLabel({ order }: { order: OrderWithItems }) {
-  if (!order.cosmos_barcode) return order.call_status === 'confirmed'
-    ? <span className="block text-xs text-amber-800">À envoyer à Cosmos</span> : null;
-  const status = order.cosmos_status || 'pending';
-  const label = DELIVERY_STATUS[status]?.label || status;
-  return <a className="block text-xs underline mb-1" href={`/track/${order.id}`} target="_blank" rel="noopener noreferrer">
-    Cosmos · {label} · {order.cosmos_barcode}
-  </a>;
-}
 
 export interface OrderItem {
   id: string;
@@ -148,19 +126,24 @@ export default function AdminOrdersPage() {
 
   // ── Update call status ────────────────────────────────────────────────────
   const updateCallStatus = async (orderId: string, newStatus: string) => {
-    await fetch('/api/orders', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: orderId, call_status: newStatus }),
-    });
-    setOrders(prev =>
-      prev.map(o => o.id === orderId ? { ...o, call_status: newStatus } : o)
-    );
-    showAdminSuccess('Statut mis à jour avec succès');
+    try {
+      const response = await fetch('/api/orders', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: orderId, call_status: newStatus }),
+      });
+      if (!response.ok) throw new Error();
+      const { data } = await response.json();
+      setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...data } : o));
+      setSelectedOrder(prev => prev?.id === orderId ? { ...prev, ...data } : prev);
+      showAdminSuccess('Statut mis à jour avec succès');
+    } catch {
+      showAdminError('Échec de la mise à jour du statut. Veuillez réessayer.');
+    }
   };
 
   // ── Fetch ──────────────────────────────────────────────────────────────────
-  const fetchOrders = useCallback(async () => {
+  const fetchOrders = useCallback(async (keepSelection = false) => {
     setOrdersLoadFailed(false);
     try {
       const _params = new URLSearchParams({
@@ -177,24 +160,10 @@ export default function AdminOrdersPage() {
       if (data && data.length > 0) {
         const normalizePhone = (p: string | null | undefined) => {
           if (!p) return '';
-          let num = p.replace(/[^\d+]/g, '');
-          if (num.startsWith('+216')) return num.slice(4);
-          if (num.startsWith('00216')) return num.slice(5);
-          return num;
+          return p.replace(/\D/g, '').replace(/^(?:00216|216)(\d{8})$/, '$1');
         };
 
-        const phonesToQuery = new Set<string>();
-        data.forEach((o: Partial<Order>) => {
-          if (o.phone) {
-            const norm = normalizePhone(o.phone);
-            if (norm) {
-              phonesToQuery.add(norm);
-              phonesToQuery.add(`+216${norm}`);
-              phonesToQuery.add(`00216${norm}`);
-            }
-          }
-        });
-        const phones = Array.from(phonesToQuery);
+        const phones = Array.from(new Set(data.map((o: Order) => normalizePhone(o.phone)).filter(Boolean)));
 
         if (phones.length > 0) {
           const allPhoneOrders = await fetch('/api/orders/phone-history', {
@@ -241,7 +210,7 @@ export default function AdminOrdersPage() {
         ordersRef.current = [];
       }
       if (typeof count === 'number') setTotalCount(count);
-      setSelected(new Set());
+      if (!keepSelection) setSelected(new Set());
     } catch {
       setOrdersLoadFailed(true);
     } finally {
@@ -260,7 +229,7 @@ export default function AdminOrdersPage() {
       const data = await res.json();
       if (res.ok && data.ok) {
         synced = true;
-        setSyncWarning(data.unmatched ? data.unmatched + ' colis sans mise à jour Cosmos.' : '');
+        setSyncWarning(describeSyncIssues(data.issues));
         if (data.updatedCount) setLastSync(new Date());
       } else {
         setSyncWarning(data.error || 'Synchronisation Cosmos indisponible.');
@@ -271,7 +240,7 @@ export default function AdminOrdersPage() {
       syncPending.current = false;
       if (!silent) setSyncing(false);
     }
-    if (!silent || synced) await fetchOrders();
+    if (!silent || synced) await fetchOrders(silent);
   }, [fetchOrders]);
 
   // Trigger fetchOrders when its dependencies change
@@ -286,10 +255,15 @@ export default function AdminOrdersPage() {
 
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
+    function refreshVisibleOrders() {
       if (!document.hidden) void syncDeliveryStatus(true);
-    }, AUTO_SYNC_INTERVAL);
-    return () => window.clearInterval(timer);
+    }
+    const timer = window.setInterval(refreshVisibleOrders, AUTO_SYNC_INTERVAL);
+    document.addEventListener('visibilitychange', refreshVisibleOrders);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshVisibleOrders);
+    };
   }, [syncDeliveryStatus]);
 
   // ── Selection helpers ──────────────────────────────────────────────────────
@@ -500,7 +474,7 @@ export default function AdminOrdersPage() {
                     <td className="px-4 py-2">
                       <div className="flex items-center justify-center gap-2">
                         <button
-                          className={`p-1.5 rounded-md transition-colors ${order.cosmos_barcode ? 'text-green-500 bg-green-50 cursor-default' : 'text-blue-500 hover:text-blue-600 hover:bg-blue-50'}`}
+                          className={`p-1.5 rounded-md transition-colors ${order.cosmos_barcode ? 'text-slate-500 bg-slate-100 cursor-default' : 'text-blue-500 hover:text-blue-600 hover:bg-blue-50'}`}
                           onClick={order.cosmos_barcode ? undefined : () => confirmOrderAndDispatch(order)}
                           title={order.cosmos_barcode ? "Déjà envoyé à Cosmos" : "Envoyer à Cosmos"}
                           disabled={!!order.cosmos_barcode}
@@ -582,7 +556,7 @@ export default function AdminOrdersPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <button
-                      className={`p-2 rounded-md transition-colors ${order.cosmos_barcode ? 'text-green-500 bg-green-50' : 'text-gray-500 bg-gray-100 hover:text-blue-600 hover:bg-blue-50'}`}
+                      className={`p-2 rounded-md transition-colors ${order.cosmos_barcode ? 'text-slate-500 bg-slate-100' : 'text-gray-500 bg-gray-100 hover:text-blue-600 hover:bg-blue-50'}`}
                       onClick={order.cosmos_barcode ? undefined : () => confirmOrderAndDispatch(order)}
                       disabled={!!order.cosmos_barcode}
                     >
@@ -645,10 +619,7 @@ export default function AdminOrdersPage() {
         onClose={() => setIsDrawerOpen(false)}
         order={selectedOrder}
         onOrderUpdated={fetchOrders}
-        onStatusChange={(id, s) => {
-          updateCallStatus(id, s);
-          setSelectedOrder(prev => prev ? { ...prev, call_status: s } : null);
-        }}
+        onStatusChange={updateCallStatus}
       />
       
       <OrderDetailsDrawer

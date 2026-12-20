@@ -1,0 +1,114 @@
+/* "Nouveau pack" window: dark Nyvara gift card rising in, gold sparkles and a light sweep. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 9, 7, .55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn .35s ease both;
+}
+.closing { animation: fadeOut .26s ease both; }
+.closing .dialog { animation: sinkOut .26s ease both; }
+
+.dialog {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border-radius: 26px;
+  background: #111;
+  color: #F7F3ED;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .45), 0 0 0 1px rgba(201, 169, 110, .28);
+  animation: riseIn .7s cubic-bezier(.16, 1.2, .3, 1) both;
+}
+.close {
+  position: absolute; top: 12px; right: 12px; z-index: 3;
+  display: grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 0; background: rgba(0, 0, 0, .45); color: #fff; cursor: pointer;
+}
+.close:hover { background: rgba(0, 0, 0, .7); }
+
+.visual { position: relative; aspect-ratio: 16 / 10.5; overflow: hidden; background: radial-gradient(circle at 50% 40%, #3A2C18, #0F0D0A 70%); }
+.photo { object-fit: cover; animation: zoomIn 1.2s ease both; }
+.giftArt { position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-gold); animation: bounceIn 1s .2s cubic-bezier(.2, 1.4, .4, 1) both; }
+.visual::after { content: ''; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(transparent, #111); }
+.shine {
+  position: absolute; inset: -20% auto -20% -40%; width: 35%; z-index: 1;
+  background: linear-gradient(100deg, transparent, rgba(255, 240, 210, .45), transparent);
+  transform: skewX(-18deg);
+  animation: sweep 2.8s .6s ease-in-out infinite;
+}
+.sparkle { position: absolute; z-index: 2; color: #F3D9A4; font-size: 14px; opacity: 0; animation: twinkle 2.4s ease-in-out infinite; text-shadow: 0 0 10px rgba(243, 217, 164, .9); }
+.sparkle:nth-of-type(2) { top: 14%; left: 12%; animation-delay: .2s; }
+.sparkle:nth-of-type(3) { top: 22%; right: 18%; font-size: 18px; animation-delay: .9s; }
+.sparkle:nth-of-type(4) { top: 52%; left: 22%; font-size: 10px; animation-delay: 1.4s; }
+.sparkle:nth-of-type(5) { top: 40%; right: 9%; font-size: 12px; animation-delay: .5s; }
+.sparkle:nth-of-type(6) { top: 9%; left: 48%; font-size: 9px; animation-delay: 1.8s; }
+.sparkle:nth-of-type(7) { top: 62%; right: 30%; font-size: 15px; animation-delay: 1.1s; }
+.ribbon {
+  position: absolute; top: 14px; left: 14px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 999px;
+  background: var(--color-gold); color: #0A0A0A;
+  font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  animation: popIn .5s .45s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+
+.body { position: relative; padding: 4px 26px 24px; text-align: center; }
+.badge { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--color-gold-light); animation: up .5s .35s ease both; }
+.title { margin-top: 8px; font: 500 clamp(1.9rem, 6vw, 2.4rem)/1.05 var(--font-editorial); animation: up .5s .45s ease both; }
+.subtitle { margin: 10px auto 0; max-width: 34ch; font-size: 14px; line-height: 1.55; color: rgba(247, 243, 237, .72); animation: up .5s .55s ease both; }
+.countdown { display: flex; justify-content: center; gap: 8px; margin-top: 18px; animation: up .5s .65s ease both; }
+.unit { display: grid; min-width: 58px; padding: 9px 6px 7px; border-radius: 14px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(201, 169, 110, .3); }
+.unit b { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff; }
+.unit small { margin-top: 2px; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: rgba(247, 243, 237, .6); }
+.cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; margin-top: 20px; padding: 7px 7px 7px 22px; border-radius: 999px;
+  background: var(--color-gold); color: #0A0A0A;
+  font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  animation: up .5s .75s ease both;
+  transition: background-color .2s ease;
+}
+.cta:hover { background: var(--color-gold-light); }
+.ctaIcon { display: grid; place-items: center; width: 38px; height: 38px; margin-inline-start: auto; border-radius: 50%; background: #0A0A0A; color: #fff; }
+.later { margin-top: 12px; border: 0; background: none; color: rgba(247, 243, 237, .6); font-size: 13px; text-decoration: underline; cursor: pointer; }
+.later:hover { color: #fff; }
+.dialog :is(a, button):focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 3px; }
+
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes fadeOut { to { opacity: 0; } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(40px) scale(.9); } }
+@keyframes sinkOut { to { opacity: 0; transform: translateY(20px) scale(.96); } }
+@keyframes zoomIn { from { transform: scale(1.12); } }
+@keyframes bounceIn { from { opacity: 0; transform: scale(.4) rotate(-12deg); } }
+@keyframes popIn { from { opacity: 0; transform: scale(.6); } }
+@keyframes up { from { opacity: 0; transform: translateY(12px); } }
+@keyframes sweep { 0% { left: -40%; } 55%, 100% { left: 120%; } }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.5); } 50% { opacity: 1; transform: scale(1.15) rotate(20deg); } }
+
+@media (max-width: 480px) {
+  .body { padding: 2px 18px 20px; }
+  .unit { min-width: 0; flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backdrop, .dialog, .photo, .giftArt, .ribbon, .badge, .title, .subtitle, .countdown, .cta { animation: fadeIn .2s ease both; }
+  .shine, .sparkle { display: none; }
+  .closing, .closing .dialog { animation: fadeOut .2s ease both; }
+}
+
+/* Winter (ice): deep navy card, ice accents. */
+:global(html[data-season='winter']) .dialog { background: var(--winter-midnight); box-shadow: 0 30px 80px rgba(15, 39, 71, .45), 0 0 0 1px rgba(255, 255, 255, .2); }
+:global(html[data-season='winter']) .visual { background: radial-gradient(circle at 50% 40%, var(--winter-slate), var(--winter-midnight) 70%); }
+:global(html[data-season='winter']) .visual::after { background: linear-gradient(transparent, var(--winter-midnight)); }
+:global(html[data-season='winter']) :is(.ribbon, .cta) { background: #fff; color: var(--winter-midnight); }
+:global(html[data-season='winter']) .cta:hover { background: var(--winter-gold); }
+:global(html[data-season='winter']) .ctaIcon { background: var(--winter-midnight); }
+:global(html[data-season='winter']) :is(.badge, .giftArt) { color: var(--winter-gold); }
+:global(html[data-season='winter']) .unit { border-color: rgba(255, 255, 255, .22); }
+:global(html[data-season='winter']) .sparkle { color: #fff; text-shadow: 0 0 10px rgba(220, 233, 250, .95); }

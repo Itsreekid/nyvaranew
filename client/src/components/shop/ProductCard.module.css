@@ -228,3 +228,43 @@
   .genderBadge { top: 8px; left: 8px; }
 }
 
+/* ═══ Winter (ice) (html[data-season='winter']) ═══════════════
+   Same card on Accueil, Boutique and wishlist. No decoration on cards or photos. */
+:global(html[data-season='winter']) .card {
+  border: 1px solid var(--winter-line);
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(31, 63, 110, .05);
+  transition: border-color .22s ease, box-shadow .22s ease;
+}
+:global(html[data-season='winter']) .card:hover { transform: none; border-color: var(--winter-slate); box-shadow: 0 10px 28px rgba(31, 63, 110, .12); }
+:global(html[data-season='winter']) .imageWrap { background: #EEF3FA; }
+:global(html[data-season='winter']) .image { transition: transform .24s ease; }
+:global(html[data-season='winter']) .card:hover .image { transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  :global(html[data-season='winter']) .card:hover .image { transform: scale(1.035); }
+}
+:global(html[data-season='winter']) .overlay { background: rgba(15, 39, 71, .14); transition: opacity .2s ease; }
+:global(html[data-season='winter']) .overlayBtn:hover { background: var(--winter-midnight); color: #fff; transform: none; }
+:global(html[data-season='winter']) .discountBadge { background: var(--winter-burgundy); border-radius: 3px; font-weight: 700; letter-spacing: .06em; }
+:global(html[data-season='winter']) .outOfStockBadge { background: var(--winter-midnight); color: #fff; box-shadow: none; font-size: 12px; letter-spacing: .12em; }
+:global(html[data-season='winter']) .category { color: var(--winter-gold-ink); }
+:global(html[data-season='winter']) .title { color: var(--winter-midnight); }
+:global(html[data-season='winter']) .price { color: var(--winter-midnight); font-size: 15px; font-weight: 700; }
+:global(html[data-season='winter']) .originalPrice { color: #8593AA; }
+:global(html[data-season='winter']) .addBtn { background: var(--winter-midnight); transition: background-color .2s ease; }
+:global(html[data-season='winter']) .addBtn:hover { background: var(--winter-slate); transform: none; }
+:global(html[data-season='winter']) .inCart { background: var(--winter-slate); color: #fff; }
+:global(html[data-season='winter']) .wishlistBtn { box-shadow: 0 2px 8px rgba(31, 63, 110, .14); }
+:global(html[data-season='winter']) .wishlistBtn:hover { transform: none; color: var(--winter-burgundy); }
+:global(html[data-season='winter']) .wishlisted { color: var(--winter-burgundy) !important; }
+@media (max-width: 480px) {
+  :global(html[data-season='winter']) .price { font-size: 13px; }
+}
+/* ─── Narrow cards (homepage rows, tight grids): react to the card's own width ─── */
+.card { container-type: inline-size; }
+@container (max-width: 300px) {
+  .footer { flex-direction: column; align-items: stretch; gap: 10px; }
+  .priceBlock { flex-direction: row; align-items: baseline; flex-wrap: wrap; column-gap: 8px; }
+  .addBtn { justify-content: center; width: 100%; padding: 9px 12px; }
+  .chooseColor { white-space: normal; text-align: center; }
+}

@@ -1,0 +1,33 @@
+/* Crystal snowflakes. Hidden unless <html data-season="winter">. */
+.flakes { display: none; position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+:global(html[data-season='winter']) .flakes { display: block; }
+
+.flakes svg {
+  position: absolute;
+  filter: drop-shadow(0 8px 14px rgba(45, 92, 153, .22));
+}
+.big { width: 120px; height: 120px; }
+.small { width: 64px; height: 64px; opacity: .9; }
+
+/* Section corners (homepage sections) */
+.corners .big { right: max(12px, 3vw); bottom: 6px; transform: rotate(12deg); }
+.corners .small { left: max(10px, 2vw); bottom: 18px; transform: rotate(-8deg); }
+
+/* Right side of a banner */
+.right .big { right: max(10px, 6vw); top: 50%; translate: 0 -50%; width: 110px; height: 110px; opacity: .9; }
+.right .small { left: max(10px, 7vw); bottom: 14px; width: 44px; height: 44px; opacity: .75; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .flakes svg { animation: float 9s ease-in-out infinite alternate; }
+  .flakes .small { animation-duration: 7s; }
+}
+@keyframes float { from { margin-top: 0; } to { margin-top: 10px; } }
+
+@media (max-width: 768px) {
+  .big { width: 72px; height: 72px; }
+  .small { width: 40px; height: 40px; }
+  .corners .big { width: 54px; height: 54px; opacity: .8; }
+  .corners .small { display: none; }
+  .right .big { top: 10px; right: 10px; translate: none; width: 40px; height: 40px; opacity: .6; }
+  .right .small { display: none; }
+}

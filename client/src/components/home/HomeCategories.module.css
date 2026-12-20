@@ -1,19 +1,56 @@
-.section { background: #f8f4ed; padding: clamp(32px, 5vw, 68px) 0; scroll-margin-top: 95px; }
-.inner { max-width: 1280px; padding-inline: clamp(16px, 4vw, 32px); margin-inline: auto; min-width: 0; }
-.inner h2 { font: 500 clamp(1.9rem, 4vw, 3.15rem)/1.1 var(--font-editorial); color: #211b14; }
-.inner p { margin: 10px 0 22px; color: #605346; line-height: 1.55; }
-.grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,148px),1fr)); gap: 10px; }
-.grid li { min-width: 0; }
-.grid a { width: 100%; height: 100%; display: grid; justify-items: center; align-content: center; gap: 9px; text-align: center; padding: 12px 7px; min-height: 110px; font-size: .875rem; font-weight: 650; overflow-wrap: anywhere; text-decoration: none; color: #241d15; background: #fffaf3; border: 1px solid #e5d9c6; border-radius: 11px; transition: background .18s,border-color .18s; }
-.grid a:is(:hover,:focus-visible) { background: #f4e7d2; border-color: #ae8958; }
-.icon { width: 45px; height: 45px; display: grid; place-items: center; background: #f3e9dc; color: #6b4f2d; border-radius: 50%; }
-@media (max-width: 550px) {
-  .grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
-  .grid:has(> li:nth-child(4):last-child, > li:nth-child(6):last-child) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .grid a { min-height: 89px; padding-inline: 5px; }
-  .icon { width: 37px; height: 37px; }
-  .icon svg { width: 22px; height: 22px; }
+/* Round category tiles in one horizontal row (scrolls on small screens). */
+.section { position: relative; isolation: isolate; background: var(--color-cream); padding: clamp(28px, 4vw, 48px) 0 clamp(12px, 2vw, 20px); scroll-margin-top: 95px; }
+.inner { position: relative; z-index: 1; max-width: 1280px; margin-inline: auto; padding-inline: 24px; min-width: 0; }
+.header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.header h2 { font: 500 clamp(1.6rem, 3vw, 2.4rem)/1.1 var(--font-editorial); color: var(--color-black); }
+.viewAll { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: #6B4F2D; }
+.viewAll:hover { color: var(--color-black); }
+:dir(rtl) .viewAll svg { transform: scaleX(-1); }
+
+.row {
+  list-style: none;
+  display: flex;
+  gap: clamp(14px, 2.4vw, 28px);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 4px 2px 10px;
+  scrollbar-width: none;
 }
-@media (prefers-reduced-motion: reduce) { .grid a { transition: none; } }
+.row::-webkit-scrollbar { display: none; }
+.row li { flex: 0 0 auto; scroll-snap-align: start; }
+.tile { display: grid; justify-items: center; gap: 10px; width: 104px; text-align: center; color: var(--color-black); text-decoration: none; }
+.circle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 104px; height: 104px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--color-cream-dark);
+  color: #6B4F2D;
+  transition: border-color .22s ease, box-shadow .22s ease;
+}
+.cover { object-fit: cover; transition: transform .25s ease; }
+.name { font-size: 13px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.tile:is(:hover, :focus-visible) .circle { border-color: var(--color-gold); box-shadow: 0 8px 22px rgba(13, 12, 10, .08); }
+.tile:hover .cover { transform: scale(1.05); }
+.tile:focus-visible { outline: none; }
+.tile:focus-visible .circle { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+
+@media (max-width: 768px) {
+  .inner { padding-inline: 14px; }
+  .tile { width: 80px; gap: 8px; }
+  .circle { width: 80px; height: 80px; }
+  .name { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .circle, .cover { transition: none; } }
+
+/* Winter (ice): pale page, white circles, crystal snowflakes behind (components/seasonal/WinterFlakes). */
+:global(html[data-season='winter']) .section { background: var(--winter-pearl); }
+:global(html[data-season='winter']) .header h2 { color: var(--winter-midnight); }
+:global(html[data-season='winter']) .viewAll { color: var(--winter-gold-ink); }
+:global(html[data-season='winter']) .tile { color: var(--winter-midnight); }
+:global(html[data-season='winter']) .circle { border-color: var(--winter-line); color: var(--winter-navy); box-shadow: 0 4px 14px rgba(31, 63, 110, .06); }
+:global(html[data-season='winter']) .tile:is(:hover, :focus-visible) .circle { border-color: var(--winter-slate); box-shadow: 0 8px 22px rgba(31, 63, 110, .14); }
+:global(html[data-season='winter']) .tile:focus-visible .circle { outline-color: var(--winter-slate); }

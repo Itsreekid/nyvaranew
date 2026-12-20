@@ -242,8 +242,10 @@ export async function PATCH(request: NextRequest) {
     if (!updates.length) return NextResponse.json({ error: 'Nothing to update' }, { status: 400 });
 
     params.push(id);
-    await sql.unsafe(`UPDATE orders SET ${updates.join(', ')} WHERE id = $${pi}`, params);
-    return privateJson({ success: true });
+    const [saved] = await sql.unsafe(
+      `UPDATE orders SET ${updates.join(', ')} WHERE id = $${pi} RETURNING call_status, confirmed_at`, params);
+    if (!saved) return privateJson({ error: 'Commande introuvable.' }, { status: 404 });
+    return privateJson({ success: true, data: saved });
   } catch (err) {
     return serverError('PATCH /api/orders', err);
   }

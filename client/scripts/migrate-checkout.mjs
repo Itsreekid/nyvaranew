@@ -34,10 +34,15 @@ try {
   console.log('[checkout migration] order_items.selected_color_id is ready.');
 
   const reports = await readFile(new URL('./023-monthly-reports.sql', import.meta.url), 'utf8');
+  const confirmation = await readFile(new URL('./024-order-confirmation.sql', import.meta.url), 'utf8');
   await sql.begin(async transaction => {
     await transaction`SET LOCAL lock_timeout = '10s'`;
     await transaction`SELECT pg_advisory_xact_lock(hashtext('nyvara_monthly_reports'))`;
     await transaction.unsafe(reports);
+    const [installed] = await transaction`
+      SELECT EXISTS (SELECT FROM pg_trigger WHERE tgrelid = 'orders'::regclass
+        AND tgname = 'nyvara_first_confirmation') AS ready`;
+    if (!installed.ready) await transaction.unsafe(confirmation);
   });
   console.log('[dashboard migration] Monthly reports are ready.');
 } catch (error) {

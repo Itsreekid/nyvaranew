@@ -4,7 +4,9 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { ShoppingBag, Heart, Search, Menu, X, ArrowRight } from 'lucide-react';
+import { ShoppingBag, Heart, Search, Menu, X, ArrowRight, Gift } from 'lucide-react';
+import { useCampaign } from '@/context/CampaignContext';
+import { packCopy } from '@/lib/campaign';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -25,6 +27,8 @@ export default function Navbar() {
   const { items: wishlistItems } = useWishlist();
   const { language, setLanguage } = useLanguage();
   const t = (path: string) => getTranslation(language, path);
+  const pack = useCampaign()?.pack ?? null;
+  const packLabel = pack ? packCopy(pack, language === 'fr').navLabel : '';
 
   const [scrolled,    setScrolled]    = useState(false);
   const [menuOpen,    setMenuOpen]    = useState(false);
@@ -123,6 +127,7 @@ export default function Navbar() {
 
           {/* Right — Icons */}
           <div className={styles.actions} dir="ltr">
+            {pack && <Link href={pack.href} className={`${styles.packLink} ${styles.hideOnMobile}`}><Gift size={14} aria-hidden="true" />{packLabel}</Link>}
             <button
               className={`${styles.iconBtn} ${styles.hideOnMobile}`}
               onClick={() => setSearchOpen(s => !s)}
@@ -218,6 +223,9 @@ export default function Navbar() {
               )}
             </button>
             </div>
+            {pack && <Link href={pack.href} className={styles.mobilePackLink} onClick={() => setMenuOpen(false)}>
+              <Gift size={20} aria-hidden="true" /> {packLabel}<span className={styles.mobileLinkArrow}><ArrowRight size={20} /></span>
+            </Link>}
             {NAV_LINKS.map(link => (
               <Link
                 key={link.href}

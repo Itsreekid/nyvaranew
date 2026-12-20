@@ -21,28 +21,40 @@ export async function GET(request: Request) {
     const [result] = await sql`
       WITH bounds AS (
         SELECT ${month + '-01'}::date AS start_day
+      ), normalized AS NOT MATERIALIZED (
+        SELECT orders.*,
+          replace(lower(trim(cosmos_status)), '_', '-') AS courier,
+          lower(trim(call_status)) AS decision,
+          lower(trim(status)) AS legacy,
+          nullif(trim(cosmos_barcode),'') IS NOT NULL AS tracked
+        FROM orders
       ), classified AS NOT MATERIALIZED (
-        SELECT o.id, o.customer_name, o.created_at,
+        SELECT o.id, o.customer_name, o.created_at, o.tracked,
           (o.created_at AT TIME ZONE 'Africa/Tunis')::date AS day,
           o.total_price::numeric AS amount, coalesce(nullif(trim(o.city), ''), 'Non précisée') AS city,
           nullif(right(regexp_replace(o.phone, '[^0-9]', '', 'g'), 8), '') AS buyer,
           coalesce(starts_with(o.private_note, ${AI_ORDER_NOTE_PREFIX}), false) AS ai,
           CASE
-            WHEN lower(trim(o.cosmos_status)) IN ('delivered','livré') THEN 'Livrée'
-            WHEN lower(trim(o.cosmos_status)) IN ('return-stock','received-return','return-in-transfer',
-              'final-return','returned','retourné','rejected','refused') THEN 'Retour'
-            WHEN o.cosmos_status = 'to-be-verified' THEN 'À vérifier'
-            WHEN o.cosmos_status IN ('in-delivery','in-depot','in-transfer','to-be-picked') THEN 'En acheminement'
-            WHEN o.call_status = 'delivered' THEN 'Livrée'
-            WHEN o.call_status = 'returned' THEN 'Retour'
-            WHEN o.call_status = 'rejected' THEN 'Refus avant envoi'
-            WHEN o.call_status IN ('confirmed','packed') THEN 'En préparation'
+            WHEN o.courier IN ('delivered','livré','livrée','livre','livree') THEN 'Livrée'
+            WHEN o.courier IN ('return-stock','received-return','return-in-transfer',
+              'final-return','returned','retourné','retournée','retour','rejected','refused') THEN 'Retour'
+            WHEN o.decision IN ('delivered','livré','livrée') THEN 'Livrée'
+            WHEN o.decision IN ('returned','retourné','retournée','retour') THEN 'Retour'
+            WHEN o.courier = 'to-be-verified' THEN 'À vérifier'
+            WHEN o.courier IN ('in-delivery','in-depot','in-transfer','to-be-picked','shipped') THEN 'En acheminement'
+            WHEN o.decision = 'rejected' THEN 'Refus avant envoi'
+            WHEN o.legacy IN ('delivered','livré','livrée') THEN 'Livrée'
+            WHEN o.legacy IN ('returned','retourné','retournée') THEN 'Retour'
+            WHEN o.decision IN ('confirmed','packed') OR o.tracked THEN 'En préparation'
             ELSE 'En attente' END AS state
-        FROM orders o
+        FROM normalized o
       ), monthly AS (
         SELECT o.* FROM classified o CROSS JOIN bounds
         WHERE o.created_at >= (start_day::timestamp AT TIME ZONE 'Africa/Tunis')
           AND o.created_at < ((start_day + interval '1 month') AT TIME ZONE 'Africa/Tunis')
+      ), pipeline AS (
+        SELECT *, state IN ('En préparation','En acheminement','À vérifier') AS open_order
+        FROM monthly
       ), lines AS (
         SELECT m.id, m.state, i.product_id, p.title, i.quantity AS qty,
           i.quantity * p.cost_price::numeric AS cost,
@@ -51,10 +63,10 @@ export async function GET(request: Request) {
           coalesce(i.quantity,0) <= 0 OR coalesce(p.cost_price,0) <= 0 AS missing
         FROM monthly m JOIN order_items i ON i.order_id = m.id
         LEFT JOIN products p ON p.id = i.product_id
-        WHERE m.state IN ('Livrée','Retour')
+        WHERE m.state NOT IN ('En attente','Refus avant envoi')
       ), totals AS (
         SELECT m.*, l.cost, l.catalog, l.missing, l.no_price
-        FROM monthly m LEFT JOIN (
+        FROM pipeline m LEFT JOIN (
           SELECT id, sum(cost) cost, sum(catalog) catalog, bool_or(missing) missing,
             bool_or(catalog IS NULL OR qty <= 0) no_price
           FROM lines GROUP BY id
@@ -74,6 +86,13 @@ export async function GET(request: Request) {
       SELECT (SELECT json_build_object('inputs', inputs, 'revision', revision)
           FROM nyvara_monthly_reports JOIN bounds ON month_start = start_day) AS report,
         count(*)::int AS orders, (SELECT count(*)::int FROM orders) AS lifetime,
+        count(*) FILTER (WHERE open_order)::int AS open_count,
+        count(*) FILTER (WHERE open_order AND NOT tracked)::int AS no_tracking,
+        count(*) FILTER (WHERE tracked AND state NOT IN ('Livrée','Retour'))::int AS awaiting_sync,
+        CASE WHEN count(*) FILTER (WHERE open_order AND amount IS NULL) = 0
+          THEN coalesce(sum(amount) FILTER (WHERE open_order),0)::float8 END AS open_value,
+        CASE WHEN count(*) FILTER (WHERE open_order AND missing IS NOT FALSE) = 0
+          THEN coalesce(sum(cost) FILTER (WHERE open_order),0)::float8 END AS open_cost,
         count(*) FILTER (WHERE state='Livrée')::int AS delivered,
         count(*) FILTER (WHERE state='Retour')::int AS returned,
         count(*) FILTER (WHERE state='Livrée' AND missing IS NOT FALSE)::int AS incomplete,
@@ -108,7 +127,7 @@ export async function GET(request: Request) {
             coalesce(sum(qty) FILTER (WHERE state='Retour'),0) AS returns,
             CASE WHEN NOT bool_or(missing OR sold IS NULL) FILTER (WHERE state='Livrée')
               THEN sum(sold-cost) FILTER (WHERE state='Livrée') END AS margin
-          FROM lines GROUP BY product_id,title ORDER BY units DESC,returns DESC,title LIMIT 8
+          FROM lines WHERE state IN ('Livrée','Retour') GROUP BY product_id,title ORDER BY units DESC,returns DESC,title LIMIT 8
         ) p) AS products,
         (SELECT json_agg(p) FROM (SELECT title,stock FROM products WHERE is_active IS NOT FALSE
           AND allow_unlimited_stock IS NOT TRUE AND stock <= 5 ORDER BY stock,title LIMIT 6) p) AS stock,

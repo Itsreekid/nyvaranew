@@ -8,7 +8,7 @@ export default function MainWrapper({ children }: { children: React.ReactNode })
   const isAdmin = pathname.startsWith('/admin');
 
   return (
-    <main style={{ paddingTop: isAdmin ? '0' : 'var(--nav-height)', flex: 1, display: 'flex', flexDirection: 'column' }}>
+    <main style={{ paddingTop: isAdmin ? '0' : 'calc(var(--nav-height) + var(--announce-h, 0px))', flex: 1, display: 'flex', flexDirection: 'column' }}>
       <AnimatePresence mode="wait">
         <motion.div
           key={pathname}

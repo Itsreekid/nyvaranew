@@ -8,6 +8,7 @@ import { showAdminSuccess } from '@/lib/admin-success';
 import styles from './OrderDetailsDrawer.module.css';
 import type { ColorOption } from '@/types';
 import type { OrderWithItems, OrderItem } from '@/app/admin/orders/page';
+import ShipmentLabel from './ShipmentLabel';
 import StatusDropdown, { CALL_STATUSES } from './StatusDropdown';
 
 interface DrawerProps {
@@ -82,6 +83,7 @@ export default function OrderDetailsDrawer({
 
   const [activeTab, setActiveTab] = React.useState<'summary' | 'history'>('summary');
   const [historyOrders, setHistoryOrders] = React.useState<any[]>([]);
+  const [historyError, setHistoryError] = React.useState(false);
   const [historyLoading, setHistoryLoading] = React.useState(false);
   const [expandedHistoryId, setExpandedHistoryId] = React.useState<string | null>(null);
   const [mounted, setMounted] = React.useState(false);
@@ -112,18 +114,35 @@ export default function OrderDetailsDrawer({
   }, [isOpen, mode, isEditing, products, catalogAttempt]);
 
   React.useEffect(() => {
-    if (activeTab === 'history' && order?.phone) {
-      setHistoryLoading(true);
-      fetch(`/api/orders?search=${encodeURIComponent(order.phone)}&limit=100`).then(r=>r.json()).then(({data})=>{
-          const filtered = (data||[]).filter((o: any) => o.phone === order.phone && o.id !== order.id);
-          setHistoryOrders(filtered);
-          setHistoryLoading(false);
-        }).catch(()=>setHistoryLoading(false));
+    if (!isOpen || activeTab !== 'history') return;
+    setHistoryOrders([]);
+    setHistoryError(false);
+    setExpandedHistoryId(null);
+    if (!order?.phone || mode === 'create') {
+      setHistoryLoading(false);
+      return;
     }
-  }, [activeTab, order?.phone, order?.id]);
+    const controller = new AbortController();
+    setHistoryLoading(true);
+    fetch('/api/orders/phone-history', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: order.id }),
+      signal: controller.signal,
+    }).then(async response => {
+      const result = await response.json();
+      if (!response.ok || !Array.isArray(result.data)) throw new Error();
+      if (!controller.signal.aborted) setHistoryOrders(result.data);
+    }).catch(() => {
+      if (!controller.signal.aborted) setHistoryError(true);
+    }).finally(() => {
+      if (!controller.signal.aborted) setHistoryLoading(false);
+    });
+    return () => controller.abort();
+  }, [activeTab, order?.phone, order?.id, isOpen, mode]);
 
   React.useEffect(() => {
-    if (order) {
+    if (isOpen && order && !isEditing) {
       setFormData({
         customer_name:  order.customer_name  || '',
         phone:          order.phone          || '',
@@ -141,7 +160,7 @@ export default function OrderDetailsDrawer({
       );
       setIsEditing(mode === 'create');
     }
-  }, [order, mode]);
+  }, [order, mode, isEditing, isOpen]);
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
@@ -341,7 +360,10 @@ export default function OrderDetailsDrawer({
                 </div>
                 <div className={styles.detailRow}>
                   <span className={styles.detailLabel}>Delivery Company</span>
-                  <span className={styles.detailValue}>Cosmos (Tunisie)</span>
+                  <span className={styles.detailValue}>
+                    {order.cosmos_barcode || ['confirmed', 'packed'].includes(order.call_status)
+                      ? <ShipmentLabel order={order} /> : 'Cosmos (Tunisie)'}
+                  </span>
                 </div>
                 <div className={styles.detailRow}>
                   <span className={styles.detailLabel}>Status</span>
@@ -356,6 +378,20 @@ export default function OrderDetailsDrawer({
                     )}
                   </span>
                 </div>
+                {mode !== 'create' && (
+                  <div className={styles.detailRow}>
+                    <span className={styles.detailLabel}>Confirmée le</span>
+                    <span className={styles.detailValue}>
+                      {order.confirmed_at ? (
+                        <time dateTime={order.confirmed_at} title="Heure de Tunis">
+                          {new Date(order.confirmed_at).toLocaleString('fr-FR', {
+                            timeZone: 'Africa/Tunis', dateStyle: 'short', timeStyle: 'medium',
+                          })}
+                        </time>
+                      ) : '—'}
+                    </span>
+                  </div>
+                )}
                 {(isEditing || formData.private_note) && (
                   <div className={styles.detailRowCol}>
                     <span className={styles.detailLabel}>Private note</span>
@@ -720,9 +756,11 @@ export default function OrderDetailsDrawer({
                 <div style={{ padding: '40px', textAlign: 'center', color: 'rgba(255,255,255,0.5)', fontSize: '14px' }}>
                   Chargement de l'historique...
                 </div>
+              ) : historyError ? (
+                <p role="alert" className={styles.detailLabel}>Historique indisponible. Rouvrez cet onglet pour réessayer.</p>
               ) : historyOrders.length === 0 ? (
                 <div style={{ padding: '40px', textAlign: 'center', color: 'rgba(255,255,255,0.5)', fontSize: '14px' }}>
-                  Aucune commande précédente
+                  {order.phone ? 'Aucune autre commande' : 'Numéro de téléphone manquant'}
                 </div>
               ) : (
                 <table className={styles.table}>
@@ -738,7 +776,10 @@ export default function OrderDetailsDrawer({
                   <tbody>
                     {historyOrders.map(h => {
                       const itemCount = h.order_items?.reduce((acc: number, item: any) => acc + (item.quantity || 1), 0) || 0;
-                      const statusObj = CALL_STATUSES.find(s => s.value === h.call_status) || CALL_STATUSES[0];
+                      const statusObj = CALL_STATUSES.find(s => s.value === h.call_status) ?? {
+                        label: h.call_status === 'cancelled' ? 'Annulée' : h.call_status || 'Inconnu',
+                        color: '#ff9898', bg: 'rgba(255,80,80,0.12)',
+                      };
                       const isExpanded = expandedHistoryId === h.id;
                       
                       return (
@@ -776,6 +817,7 @@ export default function OrderDetailsDrawer({
                                   whiteSpace: 'nowrap', display: 'inline-block'
                                }}>
                                 {statusObj.label}
+                                {h.archived && ' · Archivée'}
                               </span>
                             </td>
                           </tr>
@@ -784,7 +826,7 @@ export default function OrderDetailsDrawer({
                               <td colSpan={5} style={{ padding: '16px 24px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                   {h.order_items.map((item: any, idx: number) => {
-                                    const unitPrice = getUnitPrice(item);
+                                    const unitPrice = Number(getUnitPrice(item));
                                     return (
                                       <div key={idx} style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
                                         {item.products?.image_url ? (

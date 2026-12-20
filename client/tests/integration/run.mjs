@@ -171,11 +171,11 @@ async function main() {
   const sql = postgres(DATABASE_URL, { max: 1, onnotice: () => {} });
   for (const file of ['tests/fixtures/base-schema.sql', 'scripts/001-order-item-color-id.sql',
     'scripts/002-product-morphology.sql', 'scripts/003-category-homepage.sql', 'scripts/010-admin-auth.sql',
-    'scripts/011-rate-limits.sql', 'scripts/020-ai-lab.sql', 'scripts/021-ai-orders-vocabulary.sql', 'scripts/022-ai-channels.sql', 'scripts/023-monthly-reports.sql']) {
+    'scripts/011-rate-limits.sql', 'scripts/020-ai-lab.sql', 'scripts/021-ai-orders-vocabulary.sql', 'scripts/022-ai-channels.sql', 'scripts/023-monthly-reports.sql', 'scripts/024-order-confirmation.sql']) {
     await sql.unsafe(await readFile(path.join(clientDir, file), 'utf8'));
   }
   // Migrations must be idempotent: apply them twice.
-  for (const file of ['scripts/010-admin-auth.sql', 'scripts/011-rate-limits.sql', 'scripts/020-ai-lab.sql', 'scripts/021-ai-orders-vocabulary.sql', 'scripts/022-ai-channels.sql', 'scripts/023-monthly-reports.sql']) {
+  for (const file of ['scripts/010-admin-auth.sql', 'scripts/011-rate-limits.sql', 'scripts/020-ai-lab.sql', 'scripts/021-ai-orders-vocabulary.sql', 'scripts/022-ai-channels.sql', 'scripts/023-monthly-reports.sql', 'scripts/024-order-confirmation.sql']) {
     await sql.unsafe(await readFile(path.join(clientDir, file), 'utf8'));
   }
   await seed(sql);

@@ -1,7 +1,8 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
-import { getHomepageSettings } from '@/lib/homepage-settings';
+import { ensureHomepageSchema, getHomepageSettings, invalidateThemeCache } from '@/lib/homepage-settings';
 import { ADMIN_ONLY, authorize, serverError } from '@/lib/auth';
+import { readCampaign } from '@/lib/campaign';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +13,50 @@ export async function GET() {
     return NextResponse.json(settings);
   } catch (err: any) {
     return serverError('GET /api/homepage-settings', err);
+  }
+}
+
+// Keep theme and campaign changes independent of the hero editor, including stale open forms.
+export async function PATCH(request: Request) {
+  const auth = await authorize(ADMIN_ONLY);
+  if (!auth.ok) return auth.response;
+  const body = await request.json().catch(() => null);
+  if (body && typeof body === 'object' && 'campaign' in body) return saveCampaign(body);
+  const theme = body?.active_theme;
+  if ((theme !== 'default' && theme !== 'winter') || Object.keys(body).length !== 1) {
+    return NextResponse.json({ error: 'Thème invalide.' }, { status: 400 });
+  }
+  try {
+    await ensureHomepageSchema();
+    const [saved] = await sql`
+      UPDATE homepage_settings SET active_theme = ${theme}, updated_at = now()
+      WHERE id = 1 RETURNING active_theme`;
+    invalidateThemeCache();
+    return NextResponse.json(saved);
+  } catch (error) {
+    return serverError('PATCH /api/homepage-settings', error);
+  }
+}
+
+/** Campaign (announcement bar + featured pack): validated and stored as one JSON value. */
+async function saveCampaign(body: Record<string, unknown>) {
+  if (Object.keys(body).length !== 1 || !body.campaign || typeof body.campaign !== 'object') {
+    return NextResponse.json({ error: 'Campagne invalide.' }, { status: 400 });
+  }
+  const campaign = { ...readCampaign(body.campaign), updatedAt: new Date().toISOString() };
+  try {
+    await ensureHomepageSchema();
+    if (campaign.pack.categoryId) {
+      const [category] = await sql`SELECT 1 FROM categories WHERE id::text = ${campaign.pack.categoryId} LIMIT 1`;
+      if (!category) return NextResponse.json({ error: 'Catégorie du pack introuvable.' }, { status: 400 });
+    }
+    const [saved] = await sql`
+      UPDATE homepage_settings SET campaign = ${sql.json(campaign as any)}, updated_at = now()
+      WHERE id = 1 RETURNING campaign`;
+    invalidateThemeCache();
+    return NextResponse.json(saved);
+  } catch (error) {
+    return serverError('PATCH /api/homepage-settings (campaign)', error);
   }
 }
 

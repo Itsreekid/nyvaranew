@@ -1,0 +1,49 @@
+/* Promotional bar above the navbar. Height comes from --announce-h (globals.css). */
+.bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 201; /* above the navbar (200), below drawers and dialogs */
+  height: var(--announce-h, 36px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: linear-gradient(90deg, #0A0A0A, #241B10 50%, #0A0A0A);
+  color: #F3E6CC;
+  border-bottom: 1px solid rgba(201, 169, 110, .35);
+  text-decoration: none;
+}
+.track {
+  display: flex;
+  flex-shrink: 0;
+  white-space: nowrap;
+  animation: marquee 48s linear infinite;
+}
+.bar:hover .track, .bar:focus-visible .track { animation-play-state: paused; }
+.item { display: inline-flex; align-items: center; gap: 22px; padding-inline: 26px; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; }
+.text { text-transform: uppercase; letter-spacing: .12em; font-size: 11.5px; }
+.clock { display: inline-flex; align-items: center; gap: 10px; color: var(--color-gold-light, #D9BE90); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; }
+.spark { font-size: 9px; color: var(--color-gold, #C9A96E); }
+.bar:focus-visible { outline: 2px solid var(--color-gold); outline-offset: -3px; }
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+@media (max-width: 600px) {
+  .item { gap: 14px; padding-inline: 16px; font-size: 11.5px; }
+  .text { font-size: 10.5px; letter-spacing: .08em; }
+  .clock { font-size: 12px; gap: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar { justify-content: center; }
+  .track { animation: none; }
+  .track > :not(:first-child) { display: none; }
+}
+
+/* Winter (ice) */
+:global(html[data-season='winter']) .bar {
+  background: linear-gradient(90deg, var(--winter-midnight), var(--winter-slate) 50%, var(--winter-midnight));
+  color: #fff;
+  border-bottom-color: rgba(255, 255, 255, .25);
+}
+:global(html[data-season='winter']) .clock { color: var(--winter-gold); }
+:global(html[data-season='winter']) .spark { color: #fff; }

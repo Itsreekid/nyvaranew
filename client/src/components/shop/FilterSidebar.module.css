@@ -72,3 +72,26 @@
   .desktopWrap { display: none; }
   .mobileWrap  { display: block; }
 }
+
+/* ═══ Midnight Winter (desktop sidebar + mobile drawer) ═══ */
+:global(html[data-season='winter']) .sidebar { border: 1px solid var(--winter-line); border-radius: 18px; box-shadow: 0 4px 16px rgba(31, 63, 110, .05); }
+:global(html[data-season='winter']) :is(.sidebarHeader, .section) { border-color: var(--winter-line); }
+:global(html[data-season='winter']) .sidebarTitle { color: var(--winter-midnight); letter-spacing: .18em; }
+:global(html[data-season='winter']) .resetBtn:hover { color: var(--winter-burgundy); }
+:global(html[data-season='winter']) .sectionToggle { padding: 15px 20px; font-weight: 600; color: var(--winter-midnight); transition: background-color .2s ease; }
+:global(html[data-season='winter']) .sectionToggle:hover { background: var(--winter-pearl); }
+:global(html[data-season='winter']) .sectionToggle:focus-visible { outline: 2px solid var(--winter-slate); outline-offset: -2px; }
+:global(html[data-season='winter']) .options { gap: 12px; padding: 2px 20px 18px; animation: winterReveal .2s ease; }
+:global(html[data-season='winter']) .optionLabel { min-height: 28px; }
+:global(html[data-season='winter']) .radio { accent-color: var(--winter-gold-ink); width: 16px; height: 16px; }
+:global(html[data-season='winter']) .optionText { color: #2A3A55; }
+:global(html[data-season='winter']) .optionLabel:has(.radio:checked) .optionText { color: var(--winter-midnight); font-weight: 600; }
+:global(html[data-season='winter']) .mobileDrawer { background: rgba(15, 39, 71, .45); }
+:global(html[data-season='winter']) .mobileDrawerInner { background: var(--winter-pearl); }
+:global(html[data-season='winter']) .mobileDrawerHeader { border-color: var(--winter-line); color: var(--winter-midnight); }
+:global(html[data-season='winter']) .mobileDrawerHeader button { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+:global(html[data-season='winter']) .mobileApply { background: #fff; border-top: 1px solid var(--winter-line); }
+@keyframes winterReveal { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-season='winter']) .options { animation: none; }
+}

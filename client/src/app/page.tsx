@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import HeroSection, { type HeroSettings } from '@/components/home/HeroSection';
-import HomeCategories from '@/components/home/HomeCategories';
+import HomeCategories, { type HomeCategory } from '@/components/home/HomeCategories';
+import ProductRows from '@/components/home/ProductRows';
 import { getHomepageSettings } from '@/lib/homepage-settings';
 import { readCategoryConfig } from '@/lib/category-icons';
 import { sql } from '@/lib/db';
-import type { Category } from '@/types';
 
 const FrameCarousel = dynamic(() => import('@/components/home/FrameCarousel'));
-const FeaturedProducts = dynamic(() => import('@/components/home/FeaturedProducts'));
 
 export const metadata: Metadata = {
   title: 'Nyvara — Lunettes, montres et accessoires en Tunisie',
@@ -17,11 +16,15 @@ export const metadata: Metadata = {
 
 export const revalidate = 0;
 
-async function getHomepageCategories() {
+async function getHomepageCategories(): Promise<HomeCategory[]> {
   // Read through the row JSON so deployments can show categories before the optional migration.
-  const categories = await sql<(Category & { has_products: boolean })[]>`
+  // cover_image: the newest active product photo of the category, for the round tile.
+  const categories = await sql<(HomeCategory & { has_products: boolean })[]>`
     SELECT c.id, c.name, to_jsonb(c)->'homepage_config' AS homepage_config,
-      EXISTS (SELECT 1 FROM products p WHERE p.category_id = c.id AND p.is_active IS NOT FALSE) AS has_products
+      EXISTS (SELECT 1 FROM products p WHERE p.category_id = c.id AND p.is_active IS NOT FALSE) AS has_products,
+      (SELECT p.image_url FROM products p
+        WHERE p.category_id = c.id AND p.is_active IS NOT FALSE AND NULLIF(trim(p.image_url), '') IS NOT NULL
+        ORDER BY p.created_at DESC, p.id LIMIT 1) AS cover_image
     FROM categories c
     WHERE NULLIF(trim(c.name), '') IS NOT NULL
     ORDER BY c.name, c.id`;
@@ -33,21 +36,28 @@ async function getHomepageCategories() {
     .map(({ category, config }) => ({ ...category, homepage_config: config }));
 }
 
+async function getMaxDiscount() {
+  const [row] = await sql<{ max: number | null }[]>`
+    SELECT max(discount)::float AS max FROM products WHERE is_active IS NOT FALSE AND discount > 0`;
+  return Number(row?.max) || 0;
+}
+
 export default async function HomePage() {
-  const [settings, collections] = await Promise.all([
+  const [settings, collections, maxDiscount] = await Promise.all([
     getHomepageSettings().catch(() => ({})),
     getHomepageCategories().catch(error => {
       console.error('[Homepage categories]', error);
       return [];
     }),
+    getMaxDiscount().catch(() => 0),
   ]);
 
   return (
     <>
-      <HeroSection settings={settings as HeroSettings} hasCategories={collections.length > 0} />
-      <FrameCarousel />
+      <HeroSection settings={settings as HeroSettings} hasCategories={collections.length > 0} maxDiscount={maxDiscount} />
       <HomeCategories collections={collections} />
-      <FeaturedProducts />
+      <ProductRows categories={collections.map(({ id, name }) => ({ id, name: name ?? '' }))} />
+      <FrameCarousel />
     </>
   );
 }

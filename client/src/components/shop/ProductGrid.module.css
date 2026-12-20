@@ -64,3 +64,13 @@
 .qvDescription { font-size: 14px; color: var(--color-grey); line-height: 1.7; }
 .qvPrice { font-size: 1.3rem; font-weight: 700; color: var(--color-black); }
 .qvGender { font-size: 13px; color: var(--color-grey); }
+
+/* ═══ Midnight Winter ═══ */
+:global(html[data-season='winter']) .emptyTitle { color: var(--winter-midnight); }
+:global(html[data-season='winter']) .qvImage { background: #F3F1EC; }
+:global(html[data-season='winter']) .qvCategory { color: var(--winter-gold-ink); }
+:global(html[data-season='winter']) .qvPrice { color: var(--winter-midnight); }
+/* Two product columns on phones whenever space permits. */
+@media (max-width: 540px) and (min-width: 340px) {
+  :global(html[data-season='winter']) .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}

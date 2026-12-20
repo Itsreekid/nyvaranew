@@ -1,11 +1,11 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, ShoppingCart, Package,
-  LogOut, Tag, Menu, X, Users, Megaphone, Home, TrendingUp, Bot,
+  LogOut, Tag, Menu, X, Users, Megaphone, Home, Snowflake, TrendingUp, Bot, Gift,
 } from 'lucide-react';
 import { logoutAction } from '@/app/admin/actions';
 import { useOrderNotification } from '@/hooks/useOrderNotification';
@@ -75,7 +75,9 @@ export default function AdminShell({ role, children }: Props) {
 
         <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto scrollbar-thin scrollbar-thumb-white/20">
           {isAdmin && <NavLink href="/admin" icon={LayoutDashboard} exact>Tableau de bord</NavLink>}
-          {isAdmin && <NavLink href="/admin/homepage" icon={Home}>Accueil</NavLink>}
+          {isAdmin && <NavLink href="/admin/homepage" exact icon={Home}>Accueil</NavLink>}
+          {isAdmin && <NavLink href="/admin/homepage/theme" icon={Snowflake}>Thème de l’accueil</NavLink>}
+          {isAdmin && <NavLink href="/admin/homepage/campaign" icon={Gift}>Campagne &amp; Pack</NavLink>}
           <NavLink href="/admin/orders" icon={ShoppingCart}>Commandes</NavLink>
           <NavLink href="/admin/preparation" icon={Package}>Préparation (Cosmos)</NavLink>
           {isAdmin && <NavLink href="/admin/products" icon={Package}>Produits</NavLink>}
