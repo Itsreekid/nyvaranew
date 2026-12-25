@@ -58,6 +58,35 @@ test('dashboard loads with or without the optional orders.status column and repo
   }
 });
 
+test('dashboard names the products and orders that block the estimated result', async () => {
+  const { cookie } = await sessionCookie(USERS.admin.username);
+  const load = async () => (await api('/api/orders/stats', { cookie })).json.data;
+  const [product] = await db`INSERT INTO products (title, price, cost_price, stock) VALUES ('Sans coût', 90, 0, 9) RETURNING id`;
+  const add = async (name, total) => (await db`
+    INSERT INTO orders (customer_name, total_price, call_status) VALUES (${name}, ${total}, 'delivered') RETURNING id`)[0].id;
+  const ids = [await add('Coût manquant', 90), await add('Sans article', 50), await add('Sans total', null), await add('Quantité nulle', 40)];
+  const [noCost, noItems, noTotal, noQty] = ids;
+  try {
+    await db`INSERT INTO order_items (order_id, product_id, quantity) VALUES
+      (${noCost}, ${product.id}, 1), (${noCost}, ${product.id}, 2), (${noTotal}, ${IDS.p1}, 1), (${noQty}, ${IDS.p1}, 0)`;
+    const data = await load();
+    assert.deepEqual(data.blocking_products, [{ product_id: product.id, title: 'Sans coût', orders: 1 }]);
+    assert.deepEqual(Object.fromEntries(data.blocking_orders.map(o => [o.id, o.reason])), {
+      [noItems]: 'Aucun article enregistré',
+      [noTotal]: 'Total manquant',
+      [noQty]: 'Produit supprimé ou quantité manquante',
+    });
+    assert.equal(data.incomplete, 3);
+    assert.equal(data.unpriced, 1);
+
+    await db`UPDATE products SET cost_price = 30 WHERE id = ${product.id}`;
+    assert.equal((await load()).blocking_products, null);
+  } finally {
+    await db`DELETE FROM orders WHERE id = ANY(${ids}::uuid[])`;
+    await db`DELETE FROM products WHERE id = ${product.id}`;
+  }
+});
+
 test('storefront pages render', async () => {
   for (const page of ['/', '/shop', `/shop/${IDS.p1}`, '/cart', '/wishlist', '/track', `/track/${IDS.order}`, '/admin/login']) {
     const res = await api(page, { raw: true });

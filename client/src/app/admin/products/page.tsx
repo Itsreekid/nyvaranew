@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { use, useCallback, useEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import Image from 'next/image';
 import { uploadImageToR2 } from '@/lib/r2-upload';
@@ -55,7 +55,12 @@ interface SpecRow { key: string; value: string; }
 
 interface GalleryImage { id: string; image_url: string; sort_order: number; }
 
-export default function AdminProductsPage() {
+export default function AdminProductsPage({ searchParams }: {
+  searchParams: Promise<{ search?: string | string[] }>;
+}) {
+  // Prefilled by dashboard links: /admin/products?search=...
+  const { search } = use(searchParams);
+  const initialSearch = typeof search === 'string' ? search : '';
   // Safely parse JSONB fields that PostgreSQL drivers can return as strings
   const parseJsonArray = <T,>(val: unknown, fallback: T[] = []): T[] => {
     if (!val) return fallback;
@@ -92,8 +97,8 @@ export default function AdminProductsPage() {
   const [totalCount, setTotalCount] = useState(0);
 
   // Search
-  const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleSearchChange = (value: string) => {

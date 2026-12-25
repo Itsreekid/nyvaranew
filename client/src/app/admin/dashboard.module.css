@@ -293,3 +293,29 @@
     font-size: 16px;
   }
 }
+
+.blocking {
+  scroll-margin-top: 130px; /* clears the header and sticky save bar */
+}
+.blocking ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.blocking li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0eeea;
+  font-size: 13px;
+}
+.blocking li > :first-child {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.blocking li > :last-child {
+  text-align: end;
+}

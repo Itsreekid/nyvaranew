@@ -60,14 +60,15 @@ export async function GET(request: Request) {
           i.quantity * p.cost_price::numeric AS cost,
           i.quantity * p.price::numeric AS catalog,
           i.quantity * i.quantity_break_price::numeric AS sold,
-          coalesce(i.quantity,0) <= 0 OR coalesce(p.cost_price,0) <= 0 AS missing
+          coalesce(i.quantity,0) <= 0 OR coalesce(p.cost_price,0) <= 0 AS missing,
+          p.id IS NULL OR coalesce(i.quantity,0) <= 0 AS bad_line
         FROM monthly m JOIN order_items i ON i.order_id = m.id
         LEFT JOIN products p ON p.id = i.product_id
         WHERE m.state NOT IN ('En attente','Refus avant envoi')
       ), totals AS (
-        SELECT m.*, l.cost, l.catalog, l.missing, l.no_price
+        SELECT m.*, l.cost, l.catalog, l.missing, l.no_price, l.bad_line
         FROM pipeline m LEFT JOIN (
-          SELECT id, sum(cost) cost, sum(catalog) catalog, bool_or(missing) missing,
+          SELECT id, sum(cost) cost, sum(catalog) catalog, bool_or(missing) missing, bool_or(bad_line) bad_line,
             bool_or(catalog IS NULL OR qty <= 0) no_price
           FROM lines GROUP BY id
         ) l USING (id)
@@ -95,6 +96,17 @@ export async function GET(request: Request) {
         count(*) FILTER (WHERE state='Retour')::int AS returned,
         count(*) FILTER (WHERE state='Livrée' AND missing IS NOT FALSE)::int AS incomplete,
         count(*) FILTER (WHERE state='Livrée' AND amount IS NULL)::int AS unpriced,
+        (SELECT json_agg(b) FROM (SELECT l.product_id, coalesce(p.title,'Produit sans nom') AS title,
+            count(DISTINCT l.id)::int AS orders
+          FROM lines l JOIN products p ON p.id = l.product_id
+          WHERE l.state='Livrée' AND coalesce(p.cost_price,0) <= 0
+          GROUP BY l.product_id,p.title ORDER BY orders DESC,title) b) AS blocking_products,
+        (SELECT json_agg(b) FROM (SELECT id,customer_name,day,
+            concat_ws(' · ', CASE WHEN missing IS NULL THEN 'Aucun article enregistré'
+              WHEN bad_line THEN 'Produit supprimé ou quantité manquante' END,
+              CASE WHEN amount IS NULL THEN 'Total manquant' END) AS reason
+          FROM totals WHERE state='Livrée' AND (missing IS NULL OR bad_line OR amount IS NULL)
+          ORDER BY day DESC,id) b) AS blocking_orders,
         coalesce(sum(amount) FILTER (WHERE state='Livrée'),0)::float8 AS sales,
         coalesce(sum(amount) FILTER (WHERE state='Retour'),0)::float8 AS lost,
         coalesce(sum(cost) FILTER (WHERE state='Livrée'),0)::float8 AS costs,

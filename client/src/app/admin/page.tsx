@@ -30,6 +30,8 @@ type Report = {
   returned: number;
   incomplete: number;
   unpriced: number;
+  blocking_products: { product_id: string; title: string; orders: number }[] | null;
+  blocking_orders: { id: string; customer_name: string | null; day: string; reason: string }[] | null;
   sales: number;
   lost: number;
   costs: number;
@@ -186,7 +188,7 @@ function Dashboard({ data: d, setDirty }: { data: Report; setDirty: (dirty: bool
           <span>Résultat estimé avant impôt</span>
           <b>{money(result)}</b>
           <small>
-            {result === null ? 'Données à compléter' : 'Marge ' + rate(result, net ?? 0)}{' '}
+            {result === null ? <a href="#a-completer">Données à compléter</a> : 'Marge ' + rate(result, net ?? 0)}{' '}
             {partial && '· Saisie partielle'}
           </small>
         </article>
@@ -227,9 +229,38 @@ function Dashboard({ data: d, setDirty }: { data: Report; setDirty: (dirty: bool
             <Row label="Résultat estimé avant impôt">{money(result)}</Row>
           </div>
           {!!(d.incomplete || d.unpriced) && (
-            <p className={styles.alert}>
-              {d.incomplete} commande(s) livrée(s) sans coût complet · {d.unpriced} sans total.
-            </p>
+            <div id="a-completer" className={styles.blocking}>
+              <p className={styles.alert}>
+                {d.incomplete} commande(s) livrée(s) sans coût complet · {d.unpriced} sans total.
+              </p>
+              {d.blocking_products && (
+                <>
+                  <h3>Prix d’achat à saisir · {d.blocking_products.length}</h3>
+                  <ul>
+                    {d.blocking_products.map((p) => (
+                      <li key={p.product_id}>
+                        <Link href={'/admin/products?search=' + encodeURIComponent(p.title)}>{p.title}</Link>
+                        <span>{p.orders} commande(s)</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {d.blocking_orders && (
+                <>
+                  <h3>Commandes à vérifier · {d.blocking_orders.length}</h3>
+                  <ul>
+                    {d.blocking_orders.map((o) => (
+                      <li key={o.id}>
+                        <span>{o.day.slice(-2)} · {o.customer_name || 'Sans nom'} #{o.id.slice(0, 8)}</span>
+                        <span>{o.reason}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link href="/admin/orders">Voir les commandes →</Link>
+                </>
+              )}
+            </div>
           )}
           <p>
             Prix catalogue et coûts d’achat actuels × quantités. L’écart inclut les changements de prix. Les
