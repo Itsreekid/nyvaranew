@@ -54,7 +54,6 @@ CREATE TABLE orders (
   country              text,
   address              text,
   total_price          numeric(12,3),
-  status               text,
   created_at           timestamptz DEFAULT now(),
   archived             boolean DEFAULT false,
   call_status          text DEFAULT 'pending',

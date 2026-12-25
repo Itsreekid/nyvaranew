@@ -25,7 +25,7 @@ export async function GET(request: Request) {
         SELECT orders.*,
           replace(lower(trim(cosmos_status)), '_', '-') AS courier,
           lower(trim(call_status)) AS decision,
-          lower(trim(status)) AS legacy,
+          lower(trim(to_jsonb(orders)->>'status')) AS legacy, -- optional column: absent from some databases
           nullif(trim(cosmos_barcode),'') IS NOT NULL AS tracked
         FROM orders
       ), classified AS NOT MATERIALIZED (
@@ -83,9 +83,7 @@ export async function GET(request: Request) {
         FROM bounds CROSS JOIN LATERAL generate_series(date_trunc('week',start_day::timestamp),
           start_day + interval '1 month - 1 day', interval '1 week') d
       )
-      SELECT (SELECT json_build_object('inputs', inputs, 'revision', revision)
-          FROM nyvara_monthly_reports JOIN bounds ON month_start = start_day) AS report,
-        count(*)::int AS orders, (SELECT count(*)::int FROM orders) AS lifetime,
+      SELECT count(*)::int AS orders, (SELECT count(*)::int FROM orders) AS lifetime,
         count(*) FILTER (WHERE open_order)::int AS open_count,
         count(*) FILTER (WHERE open_order AND NOT tracked)::int AS no_tracking,
         count(*) FILTER (WHERE tracked AND state NOT IN ('Livrée','Retour'))::int AS awaiting_sync,
@@ -135,7 +133,15 @@ export async function GET(request: Request) {
           ORDER BY created_at DESC,id LIMIT 5) r) AS recent
       FROM totals
     `;
-    return privateJson({ data: { ...result, month } });
+    // Saved inputs are secondary: without migration 023 the figures must still load.
+    const [report = null] = await sql`
+      SELECT inputs, revision FROM nyvara_monthly_reports WHERE month_start = ${month + '-01'}::date
+    `.catch((err) => {
+      if (err?.code !== '42P01') throw err;
+      console.error('[GET /api/orders/stats] nyvara_monthly_reports is missing: run npm run migrate:checkout');
+      return [];
+    });
+    return privateJson({ data: { ...result, report, month } });
   } catch (err) {
     return serverError('GET /api/orders/stats', err);
   }

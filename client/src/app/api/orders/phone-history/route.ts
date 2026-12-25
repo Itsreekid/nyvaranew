@@ -13,9 +13,9 @@ export async function POST(request: NextRequest) {
         'received-return','return-in-transfer','rejected','refused') THEN 'returned'
       WHEN lower(trim(o.cosmos_status)) IN ('delivered','livré','livrée') THEN 'delivered'
       WHEN o.call_status IN ('returned','delivered') THEN o.call_status
-      WHEN lower(trim(o.status)) IN ('returned','retourné','retournée') THEN 'returned'
-      WHEN lower(trim(o.status)) IN ('delivered','livré','livrée') THEN 'delivered'
-      WHEN lower(trim(o.status)) IN ('cancelled','canceled','annulé','annulée')
+      WHEN lower(trim(to_jsonb(o)->>'status')) IN ('returned','retourné','retournée') THEN 'returned'
+      WHEN lower(trim(to_jsonb(o)->>'status')) IN ('delivered','livré','livrée') THEN 'delivered'
+      WHEN lower(trim(to_jsonb(o)->>'status')) IN ('cancelled','canceled','annulé','annulée')
         OR lower(trim(o.cosmos_status)) IN ('cancelled','canceled')
         OR lower(trim(o.call_status)) IN ('cancelled','canceled','annulé','annulée') THEN 'cancelled'
       ELSE coalesce(o.call_status,'pending') END`;

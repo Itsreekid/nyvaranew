@@ -27,6 +27,37 @@ test('homepage theme is admin-only, reversible and independent of hero settings'
   }
 });
 
+test('dashboard loads with or without the optional orders.status column and reports table', async () => {
+  const { cookie } = await sessionCookie(USERS.admin.username);
+  const month = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Tunis' }).format(new Date()).slice(0, 7);
+  const load = async () => {
+    const res = await api(`/api/orders/stats?month=${month}`, { cookie });
+    assert.equal(res.status, 200);
+    return res.json.data;
+  };
+  assert.equal((await load()).report, null);
+
+  const inputs = { delivery: '8', back: '3', refunds: '', visits: '', conversions: '', hours: '', expenses: '',
+    campaigns: [{ name: '', spend: '', revenue: '' }] };
+  const saved = await api('/api/orders/stats', { method: 'PUT', cookie, body: { month, inputs, revision: 0 } });
+  assert.equal(saved.status, 200, saved.text);
+  assert.deepEqual((await load()).report, { inputs, revision: 1 });
+
+  const before = (await load()).delivered;
+  try {
+    await db`ALTER TABLE orders ADD COLUMN status text`;
+    await db`UPDATE orders SET status = 'Delivered' WHERE id = ${IDS.order}`;
+    await db`ALTER TABLE nyvara_monthly_reports RENAME TO reports_hidden`;
+    const data = await load();
+    assert.equal(data.delivered, before + 1);
+    assert.equal(data.report, null);
+  } finally {
+    await db`ALTER TABLE IF EXISTS reports_hidden RENAME TO nyvara_monthly_reports`;
+    await db`ALTER TABLE orders DROP COLUMN IF EXISTS status`;
+    await db`DELETE FROM nyvara_monthly_reports`;
+  }
+});
+
 test('storefront pages render', async () => {
   for (const page of ['/', '/shop', `/shop/${IDS.p1}`, '/cart', '/wishlist', '/track', `/track/${IDS.order}`, '/admin/login']) {
     const res = await api(page, { raw: true });
