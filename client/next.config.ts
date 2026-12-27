@@ -29,9 +29,9 @@ const nextConfig: NextConfig = {
     formats: ['image/avif', 'image/webp'], // Modern formats
     deviceSizes: [320, 420, 640, 768, 1024, 1280, 1536],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    // Cache optimized images for 1 hour in dev — prevents hammering R2
-    // on every request and stops the timeout/retry CPU loop.
-    minimumCacheTTL: 3600,
+    // Uploaded photos get a unique file name and never change, so keep each converted
+    // size for 31 days (server and browser). A changed /public image needs a new name.
+    minimumCacheTTL: 2678400,
   },
 
   experimental: {

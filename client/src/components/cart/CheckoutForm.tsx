@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useCart } from '@/context/CartContext';
 import { useCreateOrder } from '@/hooks/useOrders';
-import { Check, Loader2, ShieldCheck, Truck, CreditCard } from 'lucide-react';
+import { Banknote, Loader2, Truck } from 'lucide-react';
 import styles from './CheckoutForm.module.css';
 import { fbEvent, trackPurchase } from '@/components/analytics/FacebookPixel';
 import { buildPurchaseContents } from '@/lib/meta-purchase';
@@ -11,10 +11,12 @@ import { persistMetaIdentity } from '@/lib/meta-identity';
 import { useLanguage } from '@/context/LanguageContext';
 import { getTranslation } from '@/locales/dictionary';
 import { CHECKOUT_GOVERNORATES } from '@/lib/governorates';
-import { isValidCheckoutPhone } from '@/lib/validation/checkout';
+import { isValidCheckoutPhone, normalizePhoneInput, splitFullName } from '@/lib/validation/checkout';
 
 // Shared with the server-side checkout validation (POST /api/orders).
 const CITIES = CHECKOUT_GOVERNORATES;
+// The shop only delivers in Tunisia, so the country is saved with the order but never asked.
+const COUNTRY = 'Tunisie';
 
 interface CheckoutFormProps {
   onSuccess: (orderId: string) => void;
@@ -47,37 +49,31 @@ export default function CheckoutForm({ onSuccess, onStockConflict }: CheckoutFor
   }, []);
 
   const [formData, setFormData] = useState({
-    prenom: '',
-    nom: '',
-    email: '',
+    nom_complet: '',
     adresse: '',
-    code_postal: '',
     ville: '',
     telephone: '',
-    pays: 'Tunisie',
-    saveInfo: false,
-    identicalBilling: true,
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value, type } = e.target as HTMLInputElement;
-    const val = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value;
-    setFormData(prev => ({ ...prev, [name]: val }));
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: name === 'telephone' ? normalizePhoneInput(value) : value }));
   };
 
 const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
   if (isSubmitting) return;
   setIsSubmitting(true);
+  const { firstName, lastName } = splitFullName(formData.nom_complet);
 
-    if (!formData.nom || !formData.adresse || !formData.ville || !formData.telephone) {
-      setErrorLocal('Veuillez remplir tous les champs obligatoires.');
+    if (!lastName || !formData.adresse.trim() || !formData.ville || !formData.telephone) {
+      setErrorLocal(t('checkout.requiredError'));
       setIsSubmitting(false);
       return;
     }
 
     if (!isValidCheckoutPhone(formData.telephone)) {
-      setErrorLocal('Numéro de téléphone invalide (ex: 27131431 ou +21627131431).');
+      setErrorLocal(t('checkout.phoneError'));
       setIsSubmitting(false);
       return;
     }
@@ -88,33 +84,29 @@ const handleSubmit = async (e: React.FormEvent) => {
     // This is a fail-safe fallback. onBlur handlers will have already saved
     // most fields as the user typed; this covers fields not yet blurred.
     persistMetaIdentity({
-      email:     formData.email,
       phone:     formData.telephone,
-      firstName: formData.prenom,
-      lastName:  formData.nom,
+      firstName,
+      lastName,
     });
 
     // Enrich InitiateCheckout with user data right before proceeding
     const formContents = buildPurchaseContents(items);
-    let formattedPhone = formData.telephone.replace(/\D/g, '');
-    if (!formattedPhone.startsWith('216')) formattedPhone = '216' + formattedPhone;
-    
     fbEvent.initiateCheckout({
       value:     total,
       num_items: items.reduce((s, i) => s + i.quantity, 0),
       content_ids: items.map(i => String(i.product.id)),
       contents: formContents,
-      email: formData.email,
-      phone: formattedPhone,
+      email: '',
+      phone: '216' + formData.telephone,
     }, icEventId.current || undefined);
 
     const payload = {
-      customer_name: `${formData.prenom} ${formData.nom}`.trim(),
-      customer_email: formData.email,
+      customer_name: `${firstName} ${lastName}`.trim(),
+      customer_email: '',
       phone: formData.telephone,
       city: formData.ville,
-      postal_code: formData.code_postal,
-      country: formData.pays,
+      postal_code: '',
+      country: COUNTRY,
       address: formData.adresse,
       items: items.map(item => ({
         product_id: item.product.id,
@@ -131,19 +123,18 @@ const handleSubmit = async (e: React.FormEvent) => {
       const contents = buildPurchaseContents(items);
 
       // Save user data for EMQ improvements
-      localStorage.setItem('nyvara_user_email', formData.email);
       localStorage.setItem('nyvara_user_phone', formData.telephone);
 
       // Fire Purchase on both client pixel + server CAPI for reliable attribution
       await trackPurchase({
         order_id:    String(result.id ?? Date.now()),
         value:       actualTotal,
-        email:       formData.email,
+        email:       '',
         phone:       formData.telephone,
-        first_name:  formData.prenom || undefined,
-        last_name:   formData.nom,
+        first_name:  firstName || undefined,
+        last_name:   lastName,
         city:        formData.ville,
-        country:     formData.pays,
+        country:     COUNTRY,
         content_ids: items.map(i => String(i.product.id)),
         contents,
         num_items:   items.reduce((s, i) => s + i.quantity, 0),
@@ -165,124 +156,79 @@ const handleSubmit = async (e: React.FormEvent) => {
         <h3 className={styles.sectionTitle}>{t('checkout.shippingInfoTitle')}</h3>
         
         <div className={styles.inputGroup}>
-          <label className={styles.checkboxLabel}>{t('checkout.country')}</label>
-          <select 
-            name="pays" 
-            className={`${styles.input} ${styles.select}`}
-            value={formData.pays}
+          <label className={styles.label} htmlFor="checkout-name">{t('checkout.fullName')}</label>
+          <input
+            id="checkout-name"
+            type="text"
+            name="nom_complet"
+            autoComplete="name"
+            maxLength={120}
+            className={styles.input}
+            value={formData.nom_complet}
             onChange={handleChange}
-          >
-            <option value="Tunisie">Tunisie</option>
-          </select>
-        </div>
-
-        <div className={styles.grid}>
-          <div className={styles.inputGroup}>
-            <input
-              type="text"
-              name="prenom"
-              placeholder={t('checkout.firstName')}
-              className={styles.input}
-              value={formData.prenom}
-              onChange={handleChange}
-              onBlur={(e) => {
-                if (e.target.value.trim()) {
-                  persistMetaIdentity({ firstName: e.target.value });
-                }
-              }}
-            />
-          </div>
-          <div className={styles.inputGroup}>
-            <input
-              type="text"
-              name="nom"
-              placeholder={t('checkout.lastName')}
-              className={styles.input}
-              value={formData.nom}
-              onChange={handleChange}
-              required
-              onBlur={(e) => {
-                if (e.target.value.trim()) {
-                  persistMetaIdentity({ lastName: e.target.value });
-                }
-              }}
-            />
-          </div>
+            required
+            onBlur={(e) => {
+              if (e.target.value.trim()) persistMetaIdentity(splitFullName(e.target.value));
+            }}
+          />
         </div>
 
         <div className={styles.inputGroup}>
+          <label className={styles.label} htmlFor="checkout-phone">{t('checkout.phone')} <span className={styles.hint}>({t('checkout.phoneHint')})</span></label>
           <input
+            id="checkout-phone"
+            type="tel"
+            inputMode="numeric"
+            name="telephone"
+            autoComplete="tel-national"
+            pattern="[0-9]{8}"
+            title={t('checkout.phoneError')}
+            className={styles.input}
+            value={formData.telephone}
+            onChange={handleChange}
+            required
+            onBlur={(e) => {
+              if (e.target.value.trim()) persistMetaIdentity({ phone: e.target.value });
+            }}
+          />
+        </div>
+
+        <div className={styles.inputGroup}>
+          <label className={styles.label} htmlFor="checkout-city">{t('checkout.governorate')}</label>
+          <select
+            id="checkout-city"
+            name="ville"
+            className={`${styles.input} ${styles.select}`}
+            value={formData.ville}
+            onChange={handleChange}
+            required
+          >
+            <option value="" disabled>{t('checkout.governoratePlaceholder')}</option>
+            {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+
+        <div className={styles.inputGroup}>
+          <label className={styles.label} htmlFor="checkout-address">{t('checkout.address')}</label>
+          <input
+            id="checkout-address"
             type="text"
             name="adresse"
-            placeholder={t('checkout.addressPlaceholder')}
+            autoComplete="street-address"
+            maxLength={500}
             className={styles.input}
             value={formData.adresse}
             onChange={handleChange}
             required
           />
         </div>
-
-        <div className={styles.grid}>
-          <div className={styles.inputGroup}>
-            <input
-              type="text"
-              name="code_postal"
-              placeholder={t('checkout.postalCode')}
-              className={styles.input}
-              value={formData.code_postal}
-              onChange={handleChange}
-            />
-          </div>
-          <div className={styles.inputGroup}>
-            <select
-              name="ville"
-              className={`${styles.input} ${styles.select}`}
-              value={formData.ville}
-              onChange={handleChange}
-              required
-            >
-              <option value="" disabled>{t('checkout.cityPlaceholder')}</option>
-              {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </div>
-        </div>
-
-        <div className={styles.inputGroup}>
-          <input
-            type="tel"
-            name="telephone"
-            placeholder={t('checkout.phonePlaceholder')}
-            className={styles.input}
-            value={formData.telephone}
-            onChange={handleChange}
-            required
-            onBlur={(e) => {
-              if (e.target.value.trim()) {
-                persistMetaIdentity({ phone: e.target.value });
-              }
-            }}
-          />
-        </div>
-
-
-
-        <label className={styles.checkboxLabel}>
-            <input
-              type="checkbox"
-              name="saveInfo"
-              checked={formData.saveInfo}
-              onChange={handleChange}
-              className={styles.checkbox}
-            />
-            <span>{t('checkout.saveInfo')}</span>
-          </label>
       </div>
 
       {/* SECTION: Mode d'expédition */}
       <div className={styles.section}>
         <div className={styles.sectionTitle}>
-          <Truck size={18} style={{ marginRight: '8px' }} />
-          Mode d'expédition
+          <Truck size={18} style={{ display: 'inline', verticalAlign: '-2px', marginInlineEnd: '8px' }} />
+          Mode d’expédition
         </div>
         <div className={styles.optionCard}>
           <div className={styles.optionLabel}>
@@ -295,38 +241,17 @@ const handleSubmit = async (e: React.FormEvent) => {
       {/* SECTION: Paiement */}
       <div className={styles.section}>
         <h3 className={styles.sectionTitle}>{t('checkout.paymentTitle')}</h3>
-        <p className={styles.sectionSubtitle}>{t('checkout.paymentSubtitle')}</p>
 
-        <div className={styles.paymentMethod}>
-          <div className={styles.paymentMethodHeader}>
-            <span className={styles.radioGroup}>
-              <input type="radio" checked readOnly className={styles.radio} />
-              <span className={styles.methodName}>{t('checkout.codTitle')}</span>
-            </span>
-            <CreditCard size={20} className={styles.methodIcon} />
+        <div className={styles.optionCard}>
+          <div className={styles.optionLabel}>
+            <span className={styles.optionTitle}>{t('checkout.codTitle')}</span>
+            <span className={styles.infoText}>{t('checkout.codDesc')}</span>
           </div>
-          <div className={styles.paymentMethodBody}>
-            <ShieldCheck size={24} className={styles.shieldIcon} />
-            <p>{t('checkout.codDesc')}</p>
-          </div>
+          <Banknote size={22} color="var(--color-gold)" aria-hidden />
         </div>
       </div>
 
-      {/* SECTION: Adresse de facturation */}
-      <div className={styles.section}>
-        <h3 className={styles.sectionTitle}>{t('checkout.billingTitle')}</h3>
-        
-        <div className={styles.paymentMethod}>
-          <div className={styles.paymentMethodHeader}>
-            <span className={styles.radioGroup}>
-              <input type="radio" checked readOnly className={styles.radio} />
-              <span className={styles.methodName}>{t('checkout.billingSame')}</span>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {errorLocal && <p style={{ color: 'var(--color-error)', fontSize: '13px', textAlign: 'center' }}>{errorLocal}</p>}
+      {errorLocal && <p role="alert" style={{ color: 'var(--color-error)', fontSize: '13px', textAlign: 'center' }}>{errorLocal}</p>}
 
       <button 
         type="submit" 
@@ -336,17 +261,13 @@ const handleSubmit = async (e: React.FormEvent) => {
         {isSubmitting || loading ? (
           <span className={styles.loadingState}>
             <Loader2 className={styles.spinner} size={20} />
-            Traitement...
+            {t('checkout.submitting')}
           </span>
         ) : (
           t('checkout.confirmOrderBtn')
         )}
       </button>
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginTop: '12px', color: 'var(--color-grey-light)', fontSize: '12px' }}>
-        <ShieldCheck size={14} />
-        <span>Paiement sécurisé et garanti</span>
-      </div>
     </form>
   );
 }

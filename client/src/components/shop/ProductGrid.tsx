@@ -40,7 +40,7 @@ export default function ProductGrid({ products, loading = false, error = null }:
   return (
     <div className={styles.grid}>
       {products.map((product, index) => (
-        <ProductCard key={product.id} product={product} priority={index < 6} />
+        <ProductCard key={product.id} product={product} priority={index < 4} />
       ))}
     </div>
   );

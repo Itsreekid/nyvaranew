@@ -65,8 +65,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
   let relatedRows: any[] = [];
   
   const allProducts = await sql`
-    SELECT p.*, json_build_object('id', c.id, 'name', c.name) AS categories
-    FROM products p LEFT JOIN categories c ON c.id = p.category_id
+    SELECT p.id, p.category_id, p.frame_shape, p.style_vibe, p.gender, p.optical_fit, p.color_options, p.created_at
+    FROM products p
     WHERE p.id != ${id}::uuid
       AND p.is_active = true
   `;
@@ -113,7 +113,12 @@ export default async function ProductPage({ params, searchParams }: Props) {
       return new Date(b.product.created_at).getTime() - new Date(a.product.created_at).getTime();
     });
     
-    relatedRows = scoredProducts.slice(0, 4).map(s => s.product);
+    const relatedIds: string[] = scoredProducts.slice(0, 4).map(s => s.product.id);
+    relatedRows = await sql`
+      SELECT p.*, json_build_object('id', c.id, 'name', c.name) AS categories
+      FROM products p LEFT JOIN categories c ON c.id = p.category_id
+      WHERE p.id = ANY(${relatedIds}::uuid[])
+      ORDER BY array_position(${relatedIds}::uuid[], p.id)`;
   }
 
   const gallery: { id: string; image_url: string }[] = galleryRows as any[];

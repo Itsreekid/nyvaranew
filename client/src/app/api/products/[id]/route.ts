@@ -5,6 +5,7 @@ import type { Product } from '@/types';
 import { MORPHOLOGY_NOT_SPECIFIED, normalizeMorphology } from '@/lib/morphology';
 import { ADMIN_ONLY, authorize, getStaffSession, isUuid, serverError } from '@/lib/auth';
 import { toAdminProduct, toPublicProduct } from '@/lib/public-product';
+import { prepareProductDisplay } from '@/lib/product-display-columns';
 import { checkRateLimits, requestIp, RULES, tooManyRequests } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
@@ -64,6 +65,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (!isUuid(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     const b = await req.json();
     const morphology = normalizeMorphology(b);
+    const saveDisplay = await prepareProductDisplay(b);
 
     const embedding = await generateProductEmbedding(b);
     const embeddingStr = embedding ? JSON.stringify(embedding) : null;
@@ -89,6 +91,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         embedding = COALESCE(${embeddingStr}, embedding)
       WHERE id = ${id} RETURNING *
     `;
+    await saveDisplay(id);
     return NextResponse.json({ data: rows[0] ? toAdminProduct(rows[0]) : rows[0] }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (err) {
     // Admin-only: keep the database message so the product form can show it.

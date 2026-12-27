@@ -106,7 +106,7 @@ export function liveCampaign(settings: CampaignSettings, categoryExists: boolean
 /** Default pack copy when the admin leaves a field empty. */
 export function packCopy(pack: NonNullable<LiveCampaign['pack']>, fr: boolean) {
   return {
-    badge: pack.badge || (fr ? 'Nouveau · Édition limitée' : 'جديد · كمية محدودة'),
+    badge: pack.badge || (fr ? 'Nouveau' : 'جديد'),
     title: pack.title || (fr ? 'Le Pack de Noël' : 'باك الكريسماس'),
     subtitle: pack.subtitle || (fr
       ? 'Lunettes, montre et accessoires réunis dans un coffret prêt à offrir.'

@@ -1,26 +1,16 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
 
+/** No page transition: the photo, title and price must be visible at once, also when coming from the shop. */
 export default function MainWrapper({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const isAdmin = pathname.startsWith('/admin');
+  const isAdmin = usePathname().startsWith('/admin');
 
   return (
     <main style={{ paddingTop: isAdmin ? '0' : 'calc(var(--nav-height) + var(--announce-h, 0px))', flex: 1, display: 'flex', flexDirection: 'column' }}>
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={pathname}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
-          style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
-        >
-          {children}
-        </motion.div>
-      </AnimatePresence>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        {children}
+      </div>
     </main>
   );
 }

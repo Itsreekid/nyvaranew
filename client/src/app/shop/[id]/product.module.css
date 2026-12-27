@@ -45,6 +45,7 @@
   min-width: 0;   /* prevent grid item blowout */
 }
 
+.gallery { position: relative; }
 .imageWrap {
   position: relative;
   border-radius: 16px;
@@ -203,16 +204,35 @@
   margin-bottom: 12px;
 }
 
-/* Rating */
-.ratingRow { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-.stars { display: flex; gap: 2px; }
-.ratingNum { font-size: 14px; font-weight: 700; color: #e6a817; }
-.reviewCount { font-size: 13px; color: var(--color-grey); }
-
 .divider { border: none; border-top: 1px solid var(--color-cream-dark); margin: 16px 0; }
 
 /* Price */
-.priceBlock { margin-bottom: 4px; }
+.priceBlock {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px;
+  margin-bottom: 12px;
+}
+.whatsapp {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 40px; padding: 6px 14px;
+  border: 1.5px solid #128c4a; border-radius: 50px;
+  color: #0f7a40; font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+
+/* Delivery promise */
+.promise {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 12px 16px; border-radius: 12px;
+  background: var(--color-black); color: var(--color-white);
+  list-style: none; font-size: 15px; font-weight: 700; line-height: 1.35;
+}
+.promise li { display: flex; align-items: center; gap: 10px; }
+.promise svg { flex-shrink: 0; }
+.promiseGold { color: var(--color-gold); }
+.arabicLine {
+  margin-top: 6px;
+  font-family: var(--font-messiri), var(--font-cairo), sans-serif;
+  font-size: 16px; font-weight: 600; line-height: 1.6; text-align: right;
+}
 .priceRow { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .price { font-size: 2rem; font-weight: 800; color: #e53935; }
 .originalPrice { font-size: 1rem; font-weight: 400; color: var(--color-grey); text-decoration: line-through; }
@@ -343,7 +363,7 @@
 ══════════════════════════════════════════════════════════ */
 .highlightStrip {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 16px;
   padding: 28px 32px;
   background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
@@ -414,7 +434,7 @@
 /* ══════════════════════════════════════════════════════════
    RELATED PRODUCTS
 ══════════════════════════════════════════════════════════ */
-.relatedSection { margin-top: 16px; }
+.relatedSection { margin-top: 16px; content-visibility: auto; contain-intrinsic-size: auto 700px; }
 .relatedGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -458,42 +478,6 @@
   transform: scale(1.2);
   border-color: var(--color-white);
   box-shadow: 0 0 0 2px var(--color-white), 0 0 0 4px var(--color-gold), 0 4px 12px rgba(200, 150, 30, 0.4);
-}
-
-@keyframes shakeError {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-6px); }
-  40%, 80% { transform: translateX(6px); }
-}
-.shake {
-  animation: shakeError 0.4s ease-in-out;
-}
-
-.colorTooltip {
-  position: absolute;
-  top: -40px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #111;
-  color: #fff;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 10;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-}
-.colorTooltip::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 50%;
-  transform: translateX(-50%);
-  border-width: 4px 4px 0;
-  border-style: solid;
-  border-color: #111 transparent transparent transparent;
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -695,8 +679,9 @@
   .mobileColorSelector { 
     display: flex !important; 
     flex-direction: column; 
-    align-items: center;
-    margin-top: 24px;
+    gap: 8px;
+    margin-top: 8px;
+    padding-inline-start: 6px; /* room for the ring around the selected color */
   }
 }
 
@@ -749,63 +734,46 @@
     margin-right: 0;
   }
 
-  /* Sticky bar: stack price above button */
-  .mobileCta { flex-direction: row; gap: 10px; padding: 10px 12px; }
+  /* Photo: a little wider than tall, dots inside, so price and delivery stay on the first screen */
+  .imageWrap { aspect-ratio: 4 / 3; }
+  .thumbnails { display: none; }
+  .dots {
+    position: absolute; inset-inline: 0; bottom: 4px; z-index: 3;
+    gap: 0; margin: 0; pointer-events: none;
+  }
+  .dot {
+    width: 22px; height: 28px; padding: 0; border-radius: 0;
+    background: radial-gradient(circle, rgba(255,255,255,0.95) 0 3px, rgba(0,0,0,0.35) 3.5px 4px, transparent 4.5px);
+    pointer-events: auto; transform: none;
+  }
+  .dot:hover { background: radial-gradient(circle, rgba(255,255,255,0.95) 0 3px, rgba(0,0,0,0.35) 3.5px 4px, transparent 4.5px); }
+  .dotActive, .dotActive:hover { background: radial-gradient(circle, var(--color-gold) 0 4px, rgba(0,0,0,0.35) 4.5px 5px, transparent 5.5px); transform: none; }
+
+  .hero { gap: 12px; }
+  .metaRow { margin-bottom: 4px; }
+  .title { margin-bottom: 8px; }
+  .saveBadge { display: none; } /* the percentage is already on the photo */
+  .mobileCta { padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ══════════════════════════════════════════════════════════
    MOBILE CTA BAR — inner elements
 ══════════════════════════════════════════════════════════ */
-.mobilePriceBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  flex: 1;
-  min-width: 0;
-}
-.mobileColorName {
-  font-size: 11px;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-.mobilePriceLabel {
-  font-size: 10px;
-  color: var(--color-grey);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-.mobilePriceVal {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #e53935;
-  line-height: 1;
-}
-.mobilePriceValNormal {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: var(--color-black);
-  line-height: 1;
-}
-.mobileOrigPrice {
-  font-size: 11px;
-  color: var(--color-grey);
-  text-decoration: line-through;
-}
-
 .mobileBuyBtn {
-  flex: 1.6;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 15px 16px;
-  border-radius: 50px; border: none;
-  background: var(--color-gold); color: white;
-  font-size: 14px; font-weight: 800; letter-spacing: 0.04em;
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-radius: 14px; border: none;
+  background: var(--color-gold); color: var(--color-black);
+  font-size: 15px; font-weight: 800; line-height: 1.35;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(200,150,30,0.35);
-  transition: background 0.2s;
   text-align: center;
 }
 .mobileBuyBtn:hover { background: var(--color-gold-light); }
 .mobileBuyBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+.mobileBuyArabic { font-family: var(--font-messiri), var(--font-cairo), sans-serif; font-size: 14px; font-weight: 600; }
 
 /* Quantity Break Colors (Inside card) */
 .qbreakColors {
@@ -847,3 +815,6 @@
   transform: scale(1.15);
   box-shadow: 0 0 0 2px var(--color-white), 0 0 0 4px var(--color-gold);
 }
+
+/* Arabic page: keep "-51%" and "59 TND" in reading order */
+.discountBadge, .price, .originalPrice, .priceNormal, .qbreakPrice, .qbreakTotal { direction: ltr; unicode-bidi: isolate; }

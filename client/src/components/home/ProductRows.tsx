@@ -1,35 +1,26 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Gift } from 'lucide-react';
 import { useCampaign } from '@/context/CampaignContext';
 import { packCopy } from '@/lib/campaign';
 import ProductCard from '@/components/shop/ProductCard';
 import { useLanguage } from '@/context/LanguageContext';
-import { getProductColors, isProductOutOfStock } from '@/lib/product-availability';
 import type { Product } from '@/types';
 import styles from './ProductRows.module.css';
 
-type RowCategory = { id: string; name: string };
-const ROW_SIZE = 12;
-
-async function loadProducts(query: string, signal: AbortSignal): Promise<Product[]> {
-  const res = await fetch(`/api/products?${query}`, { cache: 'no-store', signal });
-  if (!res.ok) return [];
-  const { data } = await res.json();
-  return (data as Product[] | undefined) ?? [];
-}
-const inStock = (product: Product) => !isProductOutOfStock(product, getProductColors(product.color_options));
+export type RowCategory = { id: string; name: string };
+export interface HomeProducts { promos: Product[]; newest: Product[]; byCategory: Record<string, Product[]> }
 
 /** One titled, horizontally scrolling row of product cards with "Voir tout". */
-function Row({ id, title, href, products, loading, featured = false }: {
-  id?: string; title: string; href: string; products: Product[]; loading: boolean; featured?: boolean;
+function Row({ id, title, href, products, featured = false }: {
+  id?: string; title: string; href: string; products: Product[]; featured?: boolean;
 }) {
   const { language } = useLanguage();
   const fr = language === 'fr';
   const track = useRef<HTMLUListElement>(null);
-  if (!loading && !products.length) return null;
+  if (!products.length) return null;
   const scroll = (direction: 1 | -1) => {
     const el = track.current;
     if (!el) return;
@@ -38,7 +29,7 @@ function Row({ id, title, href, products, loading, featured = false }: {
   };
   const headingId = `${id ?? href.replace(/\W+/g, '-')}-title`;
   return (
-    <section id={id} className={featured ? `${styles.row} ${styles.featured}` : styles.row} aria-labelledby={headingId} aria-busy={loading}>
+    <section id={id} className={featured ? `${styles.row} ${styles.featured}` : styles.row} aria-labelledby={headingId}>
       <div className={styles.header}>
         <h2 id={headingId}>{featured && <Gift size={22} aria-hidden="true" className={styles.featuredIcon} />}{title}</h2>
         <div className={styles.tools}>
@@ -48,9 +39,7 @@ function Row({ id, title, href, products, loading, featured = false }: {
         </div>
       </div>
       <ul className={styles.track} ref={track}>
-        {loading
-          ? Array.from({ length: 5 }, (_, i) => <li key={i}><div className={styles.placeholder} /></li>)
-          : products.map(product => <li key={product.id}><ProductCard product={product} /></li>)}
+        {products.map(product => <li key={product.id}><ProductCard product={product} /></li>)}
       </ul>
     </section>
   );
@@ -58,51 +47,24 @@ function Row({ id, title, href, products, loading, featured = false }: {
 
 /**
  * Homepage product rows: current promotions, new arrivals, then one row for each of the
- * first homepage categories. Read-only calls to the public products API.
+ * given categories. The products come from the server (HomeProductRows).
  */
-export default function ProductRows({ categories }: { categories: RowCategory[] }) {
+export default function ProductRows({ categories, products }: { categories: RowCategory[]; products: HomeProducts }) {
   const { language } = useLanguage();
   const fr = language === 'fr';
-  const [pool, setPool] = useState<Product[] | null>(null);
-  const [byCategory, setByCategory] = useState<Record<string, Product[]>>({});
   const pack = useCampaign()?.pack ?? null;
   const packId = pack?.categoryId ?? null;
-  const rowCategories = categories.filter(c => c.id !== packId).slice(0, 2);
-  const categoryKey = [...(packId ? [packId] : []), ...rowCategories.map(c => c.id)].join(',');
-
-  useEffect(() => {
-    const controller = new AbortController();
-    loadProducts('pageSize=60&sort=newest&outOfStockLast=true', controller.signal)
-      .then(products => setPool(products.filter(inStock)))
-      .catch(() => { if (!controller.signal.aborted) setPool([]); });
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const ids = categoryKey ? categoryKey.split(',') : [];
-    Promise.all(ids.map(id =>
-      loadProducts(`category_id=${encodeURIComponent(id)}&pageSize=${ROW_SIZE * 2}&sort=newest&outOfStockLast=true`, controller.signal)
-        .then(products => [id, products.filter(inStock).slice(0, ROW_SIZE)] as const)
-        .catch(() => [id, []] as const)))
-      .then(entries => { if (!controller.signal.aborted) setByCategory(Object.fromEntries(entries)); });
-    return () => controller.abort();
-  }, [categoryKey]);
-
-  const loading = pool === null;
-  const promos = (pool ?? []).filter(p => (p.discount ?? 0) > 0)
-    .sort((a, b) => (b.discount ?? 0) - (a.discount ?? 0)).slice(0, ROW_SIZE);
-  const newest = (pool ?? []).slice(0, ROW_SIZE);
+  const { promos, newest, byCategory } = products;
 
   return (
     <div className={styles.rows}>
       {pack && packId && <Row id="pack" featured title={packCopy(pack, fr).title} href={pack.href}
-        products={byCategory[packId] ?? []} loading={!(packId in byCategory)} />}
-      <Row id="promos" title={fr ? 'Promos du moment' : 'تخفيضات الوقت هذا'} href="/shop" products={promos} loading={loading} />
-      <Row title={fr ? 'Nouveautés' : 'وصل جديد'} href="/shop?sort=newest" products={newest} loading={loading} />
-      {rowCategories.map(category => (
+        products={byCategory[packId] ?? []} />}
+      <Row id="promos" title={fr ? 'Promos du moment' : 'تخفيضات الوقت هذا'} href="/shop" products={promos} />
+      <Row title={fr ? 'Nouveautés' : 'وصل جديد'} href="/shop?sort=newest" products={newest} />
+      {categories.map(category => (
         <Row key={category.id} title={category.name} href={`/shop?category=${encodeURIComponent(category.id)}`}
-          products={byCategory[category.id] ?? []} loading={!(category.id in byCategory)} />
+          products={byCategory[category.id] ?? []} />
       ))}
     </div>
   );

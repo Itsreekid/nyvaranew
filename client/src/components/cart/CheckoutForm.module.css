@@ -34,13 +34,18 @@
   gap: 6px;
 }
 
+.label { font-size: 13px; font-weight: 600; color: var(--color-charcoal); }
+.hint { font-weight: 400; color: var(--color-grey); }
+
 .input {
+  width: 100%;
+  min-height: 48px;
   padding: 12px 16px;
   border: 1px solid var(--color-cream-dark);
   border-radius: var(--radius-md);
   background: var(--color-white);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 16px; /* below 16px, iPhones zoom the page on focus */
   color: var(--color-black);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
@@ -146,14 +151,14 @@
 .submitBtn {
   margin-top: 16px;
   background: var(--color-gold);
-  color: var(--color-white);
+  color: var(--color-black);
   border: none;
   border-radius: var(--radius-md);
   padding: 16px;
   font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
   cursor: pointer;
   transition: opacity var(--transition-fast), transform var(--transition-fast);
   display: flex;

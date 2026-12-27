@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import HeroSection, { type HeroSettings } from '@/components/home/HeroSection';
 import HomeCategories, { type HomeCategory } from '@/components/home/HomeCategories';
-import ProductRows from '@/components/home/ProductRows';
-import { getHomepageSettings } from '@/lib/homepage-settings';
+import HomeProductRows from '@/components/home/HomeProductRows';
+import { getHomepageSettings, getStorefrontState } from '@/lib/homepage-settings';
 import { readCategoryConfig } from '@/lib/category-icons';
 import { sql } from '@/lib/db';
 
@@ -43,20 +43,23 @@ async function getMaxDiscount() {
 }
 
 export default async function HomePage() {
-  const [settings, collections, maxDiscount] = await Promise.all([
+  const [settings, collections, maxDiscount, { campaign }] = await Promise.all([
     getHomepageSettings().catch(() => ({})),
     getHomepageCategories().catch(error => {
       console.error('[Homepage categories]', error);
       return [];
     }),
     getMaxDiscount().catch(() => 0),
+    getStorefrontState(),
   ]);
+  const packId = campaign?.pack?.categoryId ?? null;
+  const rows = collections.filter(({ id }) => id !== packId).slice(0, 2).map(({ id, name }) => ({ id, name: name ?? '' }));
 
   return (
     <>
       <HeroSection settings={settings as HeroSettings} hasCategories={collections.length > 0} maxDiscount={maxDiscount} />
       <HomeCategories collections={collections} />
-      <ProductRows categories={collections.map(({ id, name }) => ({ id, name: name ?? '' }))} />
+      <HomeProductRows categories={rows} packId={packId} />
       <FrameCarousel />
     </>
   );

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Roboto, Cairo } from 'next/font/google';
+import { Cormorant_Garamond, Roboto, Cairo, El_Messiri } from 'next/font/google';
 import './globals.css';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
@@ -33,7 +33,15 @@ const roboto = Roboto({
 const cairo = Cairo({
   subsets: ['arabic', 'latin'],
   variable: '--font-cairo',
-  preload: true,
+  preload: false, // Arabic is opt-in: do not make every French visitor download it first
+  display: 'swap',
+});
+
+// Short Arabic delivery lines on the product page, shown in both languages.
+const messiri = El_Messiri({
+  subsets: ['arabic'],
+  variable: '--font-messiri',
+  preload: false,
   display: 'swap',
 });
 
@@ -60,7 +68,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // The live campaign (admin → Campagne & Pack) drives the top bar, the pack popup and pack highlights.
   const { theme, campaign } = await getStorefrontState();
   return (
-    <html lang="fr" className={`${cormorant.variable} ${roboto.variable} ${cairo.variable}`} data-season={theme === 'winter' ? 'winter' : undefined} data-announce={campaign?.announce ? '' : undefined} suppressHydrationWarning>
+    <html lang="fr" className={`${cormorant.variable} ${roboto.variable} ${cairo.variable} ${messiri.variable}`} data-season={theme === 'winter' ? 'winter' : undefined} data-announce={campaign?.announce ? '' : undefined} suppressHydrationWarning>
       <head>
         <link rel="dns-prefetch" href="https://connect.facebook.net" />
         <FacebookPixel />

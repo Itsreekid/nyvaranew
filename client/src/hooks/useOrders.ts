@@ -4,10 +4,10 @@ import { useState, useEffect } from 'react';
 import type { CreateOrderPayload, Category } from '@/types';
 
 // ?? useCategories ?????????????????????????????????????????????????????????
-export function useCategories() {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loaded, setLoaded] = useState(false);
+export function useCategories(initial?: Category[] | null) {
+  const [categories, setCategories] = useState<Category[]>(initial ?? []);
+  const [loading, setLoading] = useState(!initial);
+  const [loaded, setLoaded] = useState(Boolean(initial));
 
   useEffect(() => {
     const controller = new AbortController();

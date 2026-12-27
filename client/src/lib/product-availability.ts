@@ -21,10 +21,24 @@ export function getQuantityBreaks(value: unknown): QuantityBreak[] {
   return readArray(value) as QuantityBreak[];
 }
 
+/**
+ * A product with colors is sold out only when every color is switched off: colors carry an
+ * on/off switch, not a quantity, so the product-level number does not decide. Without colors,
+ * the product stock decides. SQL twin: outOfStockLast in product-list.ts.
+ */
 export function isProductOutOfStock(product: ProductAvailability, colors: ColorOption[]) {
-  return product.is_active === false
-    || ((product.stock ?? 0) <= 0 && product.allow_unlimited_stock !== true)
-    || (colors.length > 0 && colors.every(color => color.isAvailable === false));
+  if (product.is_active === false) return true;
+  if (colors.length > 0) return colors.every(color => color.isAvailable === false);
+  return (product.stock ?? 0) <= 0 && product.allow_unlimited_stock !== true;
+}
+
+/** Safety limit per order for products sold by color, whose real count per color is not stored. */
+const MAX_COLOR_QUANTITY = 10;
+
+export function getMaxQuantity(product: ProductAvailability, colors: ColorOption[]) {
+  if (product.allow_unlimited_stock === true) return Infinity;
+  const stock = product.stock ?? 0;
+  return colors.length > 0 ? Math.max(stock, MAX_COLOR_QUANTITY) : stock;
 }
 
 export function getImageColors(src: string | null, mainImage: string | null, colors: ColorOption[]) {
@@ -115,8 +129,7 @@ export function validatePurchase(
 ) {
   const colors = getProductColors(product.color_options);
   const quantity = selections.reduce((total, selection) => total + selection.quantity, 0);
-  if (isProductOutOfStock(product, colors)
-    || (product.allow_unlimited_stock !== true && quantity > (product.stock ?? 0))) {
+  if (isProductOutOfStock(product, colors) || quantity > getMaxQuantity(product, colors)) {
     return 'stock';
   }
   if (selections.some(({ colorId }) => isSelectedColorUnavailable(colors, colorId))) {

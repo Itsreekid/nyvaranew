@@ -4,10 +4,8 @@ import { useCart } from '@/context/CartContext';
 import Button from '@/components/ui/Button';
 import { useLanguage } from '@/context/LanguageContext';
 import { getTranslation } from '@/locales/dictionary';
+import { formatTND } from '@/lib/product-display';
 import styles from './OrderSummary.module.css';
-
-const formatTND = (amount: number) =>
-  `${amount.toLocaleString('fr-TN', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} TND`;
 
 interface OrderSummaryProps {
   onCheckoutTap?: () => void;

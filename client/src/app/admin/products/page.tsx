@@ -6,6 +6,8 @@ import Image from 'next/image';
 import { uploadImageToR2 } from '@/lib/r2-upload';
 import { FACE_LABELS, FIT_LABELS, FRAME_LABELS, MORPHOLOGY_NOT_SPECIFIED, STYLE_LABELS, normalizeMorphology } from '@/lib/morphology';
 import type { Product, Category, ColorOption, QuantityBreak } from '@/types';
+import { getTranslation } from '@/locales/dictionary';
+import { isOpticalFrame, PRODUCT_FEATURES, readFeatures } from '@/lib/product-display';
 import Button from '@/components/ui/Button';
 import Toggle from '@/components/ui/Toggle';
 import dynamic from 'next/dynamic';
@@ -41,6 +43,8 @@ type FormState = {
   style_vibe: string;
   optical_fit: string;
   ideal_faces: string[];
+  confirmed_features: string[];
+  first_image_url: string;
 };
 
 const emptyForm: FormState = {
@@ -49,6 +53,7 @@ const emptyForm: FormState = {
   badge: '', features: '', rating: '', review_count: '',
   is_active: true, allow_unlimited_stock: false,
   frame_shape: '', style_vibe: '', optical_fit: '', ideal_faces: [],
+  confirmed_features: [], first_image_url: '',
 };
 
 interface SpecRow { key: string; value: string; }
@@ -207,6 +212,8 @@ export default function AdminProductsPage({ searchParams }: {
       style_vibe:   morphology.style_vibe ?? '',
       optical_fit:  morphology.optical_fit ?? '',
       ideal_faces:  morphology.ideal_faces,
+      confirmed_features: readFeatures(p.confirmed_features),
+      first_image_url: p.first_image_url ?? '',
     });
     // Specs rows
     const specs = parseJsonObject(p.specs);
@@ -219,6 +226,17 @@ export default function AdminProductsPage({ searchParams }: {
     setQuantityBreaks(parseJsonArray<QuantityBreak>(p.quantity_breaks));
     setModalOpen(true);
   };
+
+  // Every photo of this product, for "Photo affichée en premier".
+  const photoChoices = [...new Set([
+    formData.image_url,
+    ...galleryImages.map(img => img.image_url),
+    ...colorOptions.flatMap(color => [color.image_url, color.image_url2]),
+  ].filter((src): src is string => Boolean(src)))];
+  const opticalFrame = isOpticalFrame({
+    title: formData.title,
+    categories: categories.find(category => category.id === formData.category_id) ?? null,
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -263,6 +281,8 @@ export default function AdminProductsPage({ searchParams }: {
       style_vibe:   formData.style_vibe || (manualMorphology.current.has('style_vibe') ? MORPHOLOGY_NOT_SPECIFIED : undefined),
       optical_fit:  formData.optical_fit || (manualMorphology.current.has('optical_fit') ? MORPHOLOGY_NOT_SPECIFIED : undefined),
       ideal_faces:  formData.ideal_faces.length || manualMorphology.current.has('ideal_faces') ? formData.ideal_faces : undefined,
+      confirmed_features: formData.confirmed_features,
+      first_image_url: photoChoices.includes(formData.first_image_url) ? formData.first_image_url : null,
     };
 
     const res = editingProduct
@@ -1001,10 +1021,41 @@ export default function AdminProductsPage({ searchParams }: {
             <textarea
               className={styles.input}
               rows={4}
-              placeholder={`Protection UV400\nLentilles polarisées HD\nMonture légère TR90`}
+              placeholder={`Monture légère TR90\nCharnières renforcées`}
               value={formData.features}
               onChange={set('features')}
             />
+          </div>
+
+          {/* Confirmed features: icons on the product page */}
+          <div className={styles.inputGroup}>
+            <label>Caractéristiques confirmées (icônes sur la page produit)</label>
+            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+              {PRODUCT_FEATURES.map(feature => {
+                const blocked = opticalFrame && (feature === 'uv400' || feature === 'polarized');
+                return (
+                  <label key={feature} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', cursor: blocked ? 'not-allowed' : 'pointer', opacity: blocked ? 0.5 : 1 }}>
+                    <input
+                      type="checkbox"
+                      disabled={blocked}
+                      checked={!blocked && formData.confirmed_features.includes(feature)}
+                      onChange={e => {
+                        const { checked } = e.target;
+                        setFormData(prev => ({ ...prev, confirmed_features: checked
+                          ? [...prev.confirmed_features, feature]
+                          : prev.confirmed_features.filter(f => f !== feature) }));
+                      }}
+                      style={{ width: '16px', height: '16px' }}
+                    />
+                    {getTranslation('fr', `product.${feature}`)}
+                  </label>
+                );
+              })}
+            </div>
+            <p className={styles.galleryHint}>
+              Cochez seulement ce qui est vrai pour ce modèle. Rien n&apos;est affiché par défaut.
+              {opticalFrame && ' UV400 et polarisé ne sont jamais affichés sur une lunette de vue.'}
+            </p>
           </div>
 
           {/* Specs */}
@@ -1237,6 +1288,35 @@ export default function AdminProductsPage({ searchParams }: {
                   {galleryError}
                 </p>
               )}
+            </div>
+          )}
+
+          {/* First photo */}
+          {photoChoices.length > 0 && (
+            <div className={styles.inputGroup}>
+              <label>Photo affichée en premier (page produit)</label>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                {['', ...photoChoices].map(src => {
+                  const selected = src ? formData.first_image_url === src : !photoChoices.includes(formData.first_image_url);
+                  return (
+                    <button
+                      key={src || 'auto'}
+                      type="button"
+                      aria-pressed={selected}
+                      aria-label={src ? `Photo ${photoChoices.indexOf(src) + 1}` : 'Automatique'}
+                      onClick={() => setFormData(prev => ({ ...prev, first_image_url: src }))}
+                      style={{ position: 'relative', width: 80, height: 80, borderRadius: 8, overflow: 'hidden', cursor: 'pointer', fontSize: 12, background: '#f8fafc', border: selected ? '3px solid var(--color-gold)' : '1px solid #e2e8f0' }}
+                    >
+                      {src ? <Image src={src} alt="" fill sizes="80px" style={{ objectFit: 'cover' }} /> : 'Automatique'}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className={styles.galleryHint}>
+                {editingProduct
+                  ? 'Ajoutez la photo portée dans « Photos supplémentaires », cliquez dessus ici, puis enregistrez.'
+                  : 'Enregistrez le produit pour pouvoir ajouter des photos supplémentaires.'}
+              </p>
             </div>
           )}
 

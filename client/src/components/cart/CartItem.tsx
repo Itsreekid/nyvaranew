@@ -5,15 +5,13 @@ import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import type { CartItem as CartItemType } from '@/types';
 import type { CartStockIssue } from '@/hooks/useCartAvailability';
+import { formatTND } from '@/lib/product-display';
 import styles from './CartItem.module.css';
 
 interface CartItemProps {
   item: CartItemType;
   stockIssue?: CartStockIssue;
 }
-
-const formatTND = (amount: number) =>
-  `${amount.toLocaleString('fr-TN', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} TND`;
 
 export default function CartItem({ item, stockIssue }: CartItemProps) {
   const { updateQuantity, removeItem, replaceColor } = useCart();

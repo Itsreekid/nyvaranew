@@ -4,13 +4,14 @@ import React, { useState, useRef } from 'react';
 import Image from 'next/image';
 import { UploadCloud, X, Loader2 } from 'lucide-react';
 import { uploadImageToR2 } from '@/lib/r2-upload';
+import { isImageFile, prepareImage } from '@/lib/prepare-image';
 import styles from './ImageUpload.module.css';
 
 interface ImageUploadProps {
   value: string;
   onChange: (url: string) => void;
   onUploading: (isUploading: boolean) => void;
-  /** Optional: called with the raw File immediately on selection (before R2 upload). Use for AI analysis. */
+  /** Optional: called with the optimized File (before R2 upload). Use for AI analysis. */
   onFileSelected?: (file: File) => void;
   folder?: 'products' | 'gallery' | 'colors'; requireSquare?: boolean;
 }
@@ -55,23 +56,23 @@ export default function ImageUpload({
     }
   };
 
-  const uploadFile = async (file: File) => {
-    if (!file.type.startsWith('image/')) {
+  const uploadFile = async (original: File) => {
+    if (!isImageFile(original)) {
       setErrorMessage('Veuillez selectionner une image valide.');
       return;
     }
 
     setErrorMessage('');
 
-    // Fire AI analysis hook immediately — non-blocking, runs in parallel with R2 upload
-    if (onFileSelected) {
-      try { onFileSelected(file); } catch { /* silent — never block the upload */ }
-    }
-
     onUploading(true);
     setPhase('uploading');
 
     try {
+      const file = await prepareImage(original, requireSquare);
+      // Fire AI analysis hook — non-blocking, runs in parallel with R2 upload
+      if (onFileSelected) {
+        try { onFileSelected(file); } catch { /* silent — never block the upload */ }
+      }
       const publicUrl = await uploadImageToR2(file, folder, requireSquare);
       onChange(publicUrl);
     } catch (error: unknown) {
@@ -133,13 +134,13 @@ export default function ImageUpload({
         {isUploading ? (
           <div className={styles.loadingOverlay}>
             <Loader2 size={32} className={styles.spinner} />
-            <span>Envoi vers Cloudflare R2...</span>
+            <span>Optimisation et envoi de la photo...</span>
           </div>
         ) : (
           <>
             <UploadCloud size={40} className={styles.icon} />
             <h3 className={styles.title}>Glissez une image ici</h3>
-            <p className={styles.subtitle}>ou cliquez pour parcourir (JPG, PNG, WebP)</p>
+            <p className={styles.subtitle}>ou cliquez pour parcourir. Toute photo de téléphone convient : elle est {requireSquare ? 'recadrée en carré et ' : ''}allégée automatiquement.</p>
           </>
         )}
       </div>

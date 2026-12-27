@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useReducer, useCallback, ReactNode, useEffect, useRef } from 'react';
 import type { CartItem, CartState, Product, ColorOption } from '@/types';
-import { getProductColors, getPurchasableColor, getQuantityBreaks, validatePurchase } from '@/lib/product-availability';
+import { getMaxQuantity, getProductColors, getPurchasableColor, getQuantityBreaks, validatePurchase } from '@/lib/product-availability';
 
 // ─── Actions ──────────────────────────────────────────────────────────────────
 
@@ -24,8 +24,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       const alreadyInCart = state.items.filter(item => item.product.id === product.id);
       const newSelections = colorIds.map(colorId => ({ colorId, quantity: 1 }));
       if (validatePurchase(product, newSelections)
-        || (product.allow_unlimited_stock !== true
-          && alreadyInCart.reduce((total, item) => total + item.quantity, colorIds.length) > (product.stock ?? 0))) {
+        || alreadyInCart.reduce((total, item) => total + item.quantity, colorIds.length) > getMaxQuantity(product, colors)) {
         return state;
       }
       const items = [...state.items];

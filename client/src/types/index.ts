@@ -53,6 +53,8 @@ export interface Product {
   optical_fit?: string | null;
   ideal_faces?: string[] | null;
   embedding?: any | null;
+  confirmed_features?: string[] | null;  // features confirmed by the owner, see lib/product-display.ts
+  first_image_url?: string | null;       // photo shown first on the product page, null = automatic
   // joined
   categories?: Category | null;
 }

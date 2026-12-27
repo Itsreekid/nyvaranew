@@ -60,13 +60,22 @@ test('purchase validation checks color IDs, aggregate quantity and unlimited sto
   assert.equal(validatePurchase({ ...product, color_options: [second, { ...third, id: second.id }] },
     [{ quantity: 1, colorId: second.id }]), 'color');
   assert.equal(validatePurchase(product, [{ quantity: 1 }]), 'color');
-  assert.equal(validatePurchase(product, [{ quantity: 2, colorId: second.id }, { quantity: 2, colorId: third.id }]), 'stock');
+  // Colors decide availability, so the product number (3) is not a limit; one order is capped at 10.
+  assert.equal(validatePurchase(product, [{ quantity: 2, colorId: second.id }, { quantity: 2, colorId: third.id }]), null);
+  assert.equal(validatePurchase(product, [{ quantity: 6, colorId: second.id }, { quantity: 5, colorId: third.id }]), 'stock');
+  assert.equal(validatePurchase({ ...product, stock: 0 }, [{ quantity: 1, colorId: second.id }]), null);
+  assert.equal(validatePurchase({ ...product, stock: 0 }, [{ quantity: 1, colorId: first.id }]), 'color');
+  assert.equal(validatePurchase({ is_active: true, stock: 0 }, [{ quantity: 1 }]), 'stock');
+  assert.equal(validatePurchase(inStock, [{ quantity: 4 }]), 'stock');
   assert.equal(validatePurchase(product, [{ quantity: 2, colorId: second.id }, { quantity: 1, colorId: third.id }]), null);
   assert.equal(validatePurchase(inStock, [{ quantity: 1 }]), null);
   assert.equal(validatePurchase({ ...product, allow_unlimited_stock: true }, [{ quantity: 8, colorId: second.id }]), null);
   assert.equal(validatePurchase({ ...product, allow_unlimited_stock: true }, [{ quantity: 8, colorId: first.id }]), 'color');
   assert.equal(isProductOutOfStock({ ...inStock, allow_unlimited_stock: true }, [first]), true);
   assert.equal(isProductOutOfStock({ stock: 0, allow_unlimited_stock: true }, [second]), false);
+  assert.equal(isProductOutOfStock({ stock: 0 }, [first, second]), false, 'one available color is enough');
+  assert.equal(isProductOutOfStock({ stock: 5 }, [first]), true, 'every color off');
+  assert.equal(isProductOutOfStock({ stock: 0 }, []), true);
   assert.equal(isProductOutOfStock({ ...inStock, is_active: false }, [second]), true);
 });
 
@@ -96,7 +105,8 @@ test('Meta XML and CSV use the first safe Image 1, advertise its variant, and se
   assert.match(xml(product), /<g:image_link>https:\/\/nyvara.net\/black.png<\/g:image_link>/);
   assert.match(xml({ ...product, color_options: [{ ...first, isAvailable: true }, second] }), /color=transparent/);
   assert.match(xml({ ...product, color_options: [first] }), /<g:availability>out of stock<\/g:availability>/);
-  assert.match(xml({ ...product, allow_unlimited_stock: false }), /<g:availability>out of stock<\/g:availability>/);
+  assert.match(xml({ ...product, allow_unlimited_stock: false }), /<g:availability>in stock<\/g:availability>/);
+  assert.match(xml({ ...product, allow_unlimited_stock: false, color_options: [] }), /<g:availability>out of stock<\/g:availability>/);
   assert.equal(xml({ ...product, color_options: [first, { ...second, image_url: '' }] }), '');
   assert.match(xml({ ...product, color_options: [] }), /<g:image_link>https:\/\/nyvara.net\/main.png<\/g:image_link>/);
 });

@@ -16,9 +16,9 @@
   flex-direction: column;
   transform: translateX(100%);
   transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: -8px 0 40px rgba(0,0,0,0.12);
+
 }
-.open { transform: translateX(0); }
+.open { transform: translateX(0); box-shadow: -8px 0 40px rgba(0,0,0,0.12); } /* closed: no shadow over the page edge */
 
 /* ─── Header ──────────────────────────────── */
 .header {

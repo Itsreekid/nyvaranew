@@ -21,6 +21,19 @@ export function isValidCheckoutPhone(value: unknown): boolean {
   return typeof value === 'string' && CHECKOUT_PHONE_PATTERN.test(value.replace(/\s+/g, ''));
 }
 
+/** Phone field while typing: digits only, at most 8. Pasted "+216 27 131 431" becomes "27131431". */
+export function normalizePhoneInput(value: string): string {
+  let digits = value.replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x660)).replace(/\D/g, '');
+  if (digits.length > 8) digits = digits.replace(/^(?:00)?216/, '');
+  return digits.slice(0, 8);
+}
+
+/** One name field: the last name is always filled, as when the form had two fields. */
+export function splitFullName(value: string): { firstName: string; lastName: string } {
+  const [first = '', ...rest] = value.trim().split(/\s+/);
+  return rest.length ? { firstName: first, lastName: rest.join(' ') } : { firstName: '', lastName: first };
+}
+
 /** Returns an error message for the first invalid field, or null. */
 export function validateCheckoutCustomer(payload: Record<string, unknown>): string | null {
   const name = text(payload.customer_name);

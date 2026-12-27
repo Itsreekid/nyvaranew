@@ -8,6 +8,7 @@ import { cartLineKey, useCartAvailability } from '@/hooks/useCartAvailability';
 import CartItem from '@/components/cart/CartItem';
 import OrderSummary from '@/components/cart/OrderSummary';
 import CheckoutForm from '@/components/cart/CheckoutForm';
+import CheckoutSummary from '@/components/cart/CheckoutSummary';
 import Button from '@/components/ui/Button';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
@@ -141,6 +142,8 @@ function CartContent() {
                   </div>
                 </>
               ) : (
+                <>
+                <CheckoutSummary />
                 <CheckoutForm onStockConflict={message => {
                   setCheckoutError(message);
                   setStep('cart');
@@ -150,11 +153,12 @@ function CartContent() {
                   setStep('success');
                   localStorage.setItem('nyvara_last_order', id);
                 }} />
+                </>
               )}
             </div>
 
             {/* Right Column: Summary sticky panel */}
-            <div className={styles.summaryPanel}>
+            <div className={`${styles.summaryPanel} ${step === 'checkout' ? styles.desktopOnly : ''}`}>
               <h2 className={styles.summaryTitle}>{t('checkout.summaryTitle')}</h2>
               <OrderSummary 
                 onCheckoutTap={attemptCheckout}

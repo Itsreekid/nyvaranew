@@ -62,10 +62,11 @@ export async function createOrderRecord(input: {
         }
       }
 
-      // The locked stock is consumed in the same transaction as the order.
+      // The locked stock is consumed in the same transaction as the order. Products sold by color
+      // can be ordered at stock 0, so the number stops at 0 instead of going negative.
       for (const product of products) {
         if (product.allow_unlimited_stock !== true) {
-          await transaction`UPDATE products SET stock = stock - ${productTotals[product.id]} WHERE id = ${product.id}`;
+          await transaction`UPDATE products SET stock = GREATEST(stock - ${productTotals[product.id]}::int, LEAST(stock, 0)) WHERE id = ${product.id}`;
         }
       }
       for (const i of items) {

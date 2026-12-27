@@ -6,27 +6,19 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { getTranslation } from '@/locales/dictionary';
-import { Heart, ShoppingBag, ArrowLeft, Star, Truck, RotateCcw, ShieldCheck, Minus, Plus, CheckCircle2, Sun, Eye, Zap } from 'lucide-react';
+import { Check, Heart, ShoppingBag, ArrowLeft, Truck, RotateCcw, ShieldCheck, Minus, Plus, CheckCircle2, Sun, Eye, Zap } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import ProductCard from '@/components/shop/ProductCard';
 import type { Product, ColorOption } from '@/types';
-import { getColorsAvailableFirst, getColorPhoto, getImageColors, getProductColors, getProductGallery, getPurchasableColor, isColorImageSoldOut, isProductOutOfStock } from '@/lib/product-availability';
+import { getColorsAvailableFirst, getColorPhoto, getImageColors, getProductColors, getProductGallery, getPurchasableColor, getMaxQuantity, isColorImageSoldOut, isProductOutOfStock } from '@/lib/product-availability';
+import { formatDiscount, formatTND, getShownBadge, getShownFeatures, isAllowedClaim } from '@/lib/product-display';
 import Toast from '@/components/ui/Toast';
+import WhatsAppButton from './WhatsAppButton';
 import styles from './product.module.css';
 import { fbEvent } from '@/components/analytics/FacebookPixel';
 
-const formatTND = (price: number | null) => {
-  if (price === null) return '—';
-  return `${price.toLocaleString('fr-TN', { minimumFractionDigits: 3 })} TND`;
-};
-
-const genderLabel: Record<string, string> = {
-  homme: "Men's",
-  femme: "Women's",
-  unisex: 'Unisex',
-  enfant: "Kids'",
-};
+const FEATURE_ICONS = { uv400: Sun, polarized: Eye, antiGlare: Zap, antiScratch: ShieldCheck };
 
 interface GalleryImage { id: string; image_url: string; }
 interface Props {
@@ -37,23 +29,6 @@ interface Props {
 }
 
 const SLIDE_INTERVAL = 3500;
-
-// Star rating display
-function Stars({ rating }: { rating: number | null }) {
-  const r = rating ?? 0;
-  return (
-    <div className={styles.stars}>
-      {[1, 2, 3, 4, 5].map(i => (
-        <Star
-          key={i}
-          size={15}
-          fill={r >= i ? '#e6a817' : r >= i - 0.5 ? 'url(#half)' : 'none'}
-          color={r >= i - 0.5 ? '#e6a817' : '#ccc'}
-        />
-      ))}
-    </div>
-  );
-}
 
 export default function ProductDetail({ product, gallery, related, initialColorId }: Props) {
   const router = useRouter();
@@ -93,23 +68,30 @@ export default function ProductDetail({ product, gallery, related, initialColorI
     : null;
 
   const safeColorOptions = getColorsAvailableFirst(getProductColors(product.color_options));
-  const initialColor = safeColorOptions.find(color => color.id === initialColorId);
+  const linkedColor = safeColorOptions.find(color => color.id === initialColorId);
+  // The first available color is selected on arrival, so the customer can order in one tap.
+  const defaultColor = safeColorOptions.find(color => getPurchasableColor(safeColorOptions, color.id)) ?? null;
+  const initialColor = linkedColor ?? defaultColor;
   const inStockBool = !isProductOutOfStock(product, safeColorOptions);
   const hasQuantityBreaks = Boolean(product.quantity_breaks?.length);
 
   // Parse features (newline-separated)
   const featuresList = product.features
-    ? product.features.split('\n').map(f => f.trim()).filter(Boolean)
+    ? product.features.split('\n').map(f => f.trim()).filter(f => f && isAllowedClaim(product, f))
     : [];
+  const confirmedFeatures = getShownFeatures(product);
+  const badge = getShownBadge(product.badge);
+  const genderLabel = product.gender && { homme: t('product.genderMen'), femme: t('product.genderWomen'), unisex: t('product.genderUnisex'), enfant: null }[product.gender];
 
   // Parse specs
-  const specEntries = product.specs ? Object.entries(product.specs) : [];
+  const specEntries = product.specs
+    ? Object.entries(product.specs).filter(([key, value]) => isAllowedClaim(product, `${key} ${value}`))
+    : [];
 
   // Colors — support multiple selections for bundles
-  const [selectedColors, setSelectedColors] = useState<(ColorOption | null)[]>([initialColor ?? null]);
+  const [selectedColors, setSelectedColors] = useState<(ColorOption | null)[]>([initialColor]);
   const [qty, setQty] = useState(1);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [hasShake, setHasShake] = useState(false);
   const [adding, setAdding] = useState(false);
 
   // Initialize/resize selectedColors when qty changes
@@ -118,22 +100,26 @@ export default function ProductDetail({ product, gallery, related, initialColorI
       const next = [...prev];
       const slots = hasQuantityBreaks ? qty : 1;
       if (next.length > slots) return next.slice(0, slots);
-      while (next.length < slots) next.push(null);
+      while (next.length < slots) next.push(next[0]);
       return next;
     });
   }, [qty, hasQuantityBreaks]);
 
   const mainImage = product.image_url || null;
-  const allImages = getProductGallery(mainImage, safeColorOptions, gallery.map(image => image.image_url), !inStockBool);
+  const galleryPhotos = getProductGallery(mainImage, safeColorOptions, gallery.map(image => image.image_url), !inStockBool);
+  // Photo chosen in admin, ignored if it was deleted since.
+  const firstPhoto = product.first_image_url && galleryPhotos.includes(product.first_image_url) ? product.first_image_url : null;
+  const allImages = firstPhoto ? [firstPhoto, ...galleryPhotos.filter(src => src !== firstPhoto)] : galleryPhotos;
   const imageIndexForColor = (color: ColorOption) =>
     Math.max(0, allImages.indexOf(getColorPhoto(color, mainImage) ?? ''));
 
   const [activePhoto, setActivePhoto] = useState<string | null>(null);
   const activeIdx = activePhoto && allImages.includes(activePhoto)
     ? allImages.indexOf(activePhoto)
-    : initialColor ? imageIndexForColor(initialColor) : 0;
+    // A link to another color (catalog ads) opens on that color. Otherwise the chosen first photo wins.
+    : initialColor && (!firstPhoto || initialColor.id !== defaultColor?.id) ? imageIndexForColor(initialColor) : 0;
   const [isPaused, setIsPaused] = useState(false);
-  const [autoPlayStopped, setAutoPlayStopped] = useState(Boolean(initialColor));
+  const [autoPlayStopped, setAutoPlayStopped] = useState(safeColorOptions.length > 0); // photos follow the selected color
   const [isZoomed, setIsZoomed] = useState(false);
   const imageWrapRef = useRef<HTMLDivElement>(null);
   const activeImage = allImages[activeIdx] ?? null;
@@ -147,7 +133,6 @@ export default function ProductDetail({ product, gallery, related, initialColorI
     selection !== null && (currentColors[index] === null || currentColors[index]?.isAvailable === false)
   );
   const canPurchase = inStockBool && !selectedSoldOut;
-  const selectedColorNames = [...new Set(currentColors.flatMap(color => color ? [color.name] : []))];
   const inCart = isInCart(product.id, currentColors[0]?.id);
   const selectedStatus = currentColors.flatMap(color => color
     ? [`${color.name} — ${t(inStockBool && color.isAvailable !== false ? 'product.inStock' : 'product.outOfStock')}`]
@@ -192,29 +177,29 @@ export default function ProductDetail({ product, gallery, related, initialColorI
     }
   };
 
+  // Phones: swipe the photo. Selects the color it shows, like the thumbnails.
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const openPhoto = (idx: number) => {
+    const owners = getImageColors(allImages[idx], mainImage, safeColorOptions);
+    selectThumbnail(idx, owners.length === 1 ? getPurchasableColor(safeColorOptions, owners[0].id) : undefined);
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || allImages.length < 2) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(e.changedTouches[0].clientY - start.y)) return;
+    openPhoto((activeIdx + (dx < 0 ? 1 : -1) + allImages.length) % allImages.length);
+  };
+
   const selectColor = (color: ColorOption, index = 0) => {
     if (adding) return;
     setSelectedColors(previous => previous.map((selection, slot) => slot === index ? color : selection));
     showPhoto(imageIndexForColor(color));
   };
 
-  const validateColors = (): boolean => {
-    if (!canPurchase) return false;
-    if (safeColorOptions.length > 0) {
-      if (currentColors.length !== (hasQuantityBreaks ? qty : 1)
-        || currentColors.some(color => !getPurchasableColor(safeColorOptions, color?.id))) {
-        setToastMessage(t('product.chooseColorError'));
-        setHasShake(true);
-        setTimeout(() => setHasShake(false), 500);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return false;
-      }
-    }
-    return true;
-  };
-
   const addSelectedColors = async () => {
-    if (adding || !validateColors()) return false;
+    if (adding || !canPurchase) return false;
     const colors = Array.from({ length: qty }, (_, index) => currentColors[hasQuantityBreaks ? index : 0] ?? null);
     setAdding(true);
     const issue = await addItems(product, colors);
@@ -295,23 +280,11 @@ export default function ProductDetail({ product, gallery, related, initialColorI
 
         {/* ══════════ MOBILE HEADER ══════════ */}
         <div className={styles.mobileHeader}>
-          {product.badge && (
-            <div className={styles.heroBadge}>{product.badge}</div>
-          )}
+          {badge && <div className={styles.heroBadge}>{badge}</div>}
           <div className={styles.metaRow}>
             {product.categories?.name && <span className={styles.category}>{product.categories.name}</span>}
-            {product.gender && <span className={styles.genderPill}>{genderLabel[product.gender]}</span>}
           </div>
           <h1 className={styles.title}>{product.title ?? 'Sunglasses'}</h1>
-          {product.rating != null && (
-            <div className={styles.ratingRow}>
-              <Stars rating={product.rating} />
-              <span className={styles.ratingNum}>{Number(product.rating || 0).toFixed(1)}</span>
-              {product.review_count != null && (
-                <span className={styles.reviewCount}>({product.review_count.toLocaleString('fr-FR')} {t('product.reviews')})</span>
-              )}
-            </div>
-          )}
         </div>
 
         {/* ══════════ HERO ══════════ */}
@@ -319,16 +292,19 @@ export default function ProductDetail({ product, gallery, related, initialColorI
 
           {/* LEFT — Gallery */}
           <div className={styles.imageSticky}>
+            <div className={styles.gallery}>
             <div
               ref={imageWrapRef}
               className={`${styles.imageWrap} ${isZoomed ? styles.imageZoomed : ''}`}
               onMouseMove={handleMouseMove}
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
+              onTouchStart={e => { touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+              onTouchEnd={handleTouchEnd}
               style={{ '--zoom-x': '50%', '--zoom-y': '50%' } as React.CSSProperties}
             >
               {hasDiscount && (
-                <div className={styles.discountBadge}>-{product.discount}%</div>
+                <div className={styles.discountBadge}>-{formatDiscount(product.discount!)}%</div>
               )}
               {activeImage ? (
                 <>
@@ -339,7 +315,7 @@ export default function ProductDetail({ product, gallery, related, initialColorI
                     fill
                     className={`${styles.image} ${imageSoldOut ? styles.soldOutImage : ''}`}
                     sizes="(max-width: 768px) 100vw, 50vw"
-                    priority
+                    preload={activePhoto === null}
                     fetchPriority="high"
                   />
                   {(imageSoldOut || !inStockBool) && (
@@ -351,6 +327,21 @@ export default function ProductDetail({ product, gallery, related, initialColorI
               ) : (
                 <div className={styles.placeholder}>NYVARA</div>
               )}
+            </div>
+
+            {/* Dots */}
+            {allImages.length > 1 && (
+              <div className={styles.dots}>
+                {allImages.map((_, idx) => (
+                  <button
+                    key={idx}
+                    className={`${styles.dot} ${idx === activeIdx ? styles.dotActive : ''}`}
+                    onClick={() => openPhoto(idx)}
+                    aria-label={`Photo ${idx + 1}`}
+                  />
+                ))}
+              </div>
+            )}
             </div>
 
             {imageSoldOut && (
@@ -366,32 +357,18 @@ export default function ProductDetail({ product, gallery, related, initialColorI
               </div>
             )}
 
-            {/* Dots */}
-            {allImages.length > 1 && (
-              <div className={styles.dots}>
-                {allImages.map((_, idx) => (
-                  <button
-                    key={idx}
-                    className={`${styles.dot} ${idx === activeIdx ? styles.dotActive : ''}`}
-                    onClick={() => showPhoto(idx)}
-                    aria-label={`Photo ${idx + 1}`}
-                  />
-                ))}
-              </div>
-            )}
-
             {/* Thumbnails */}
             {allImages.length > 1 && (
               <div className={styles.thumbnails}>
                 {allImages.map((src, idx) => {
                   const owners = getImageColors(src, mainImage, safeColorOptions);
                   const outOfStock = isColorImageSoldOut(owners);
-                  const color = owners.length === 1 ? getPurchasableColor(safeColorOptions, owners[0].id) : undefined;
+                  const color = owners.length === 1 ? owners[0] : undefined;
                   return (
                     <button
                       key={src + idx}
                       className={`${styles.thumb} ${idx === activeIdx ? styles.thumbActive : ''}`}
-                      onClick={() => selectThumbnail(idx, color)}
+                      onClick={() => openPhoto(idx)}
                       aria-label={`Photo ${idx + 1}${outOfStock ? ` — ${t('product.soldOutPhoto')}` : color ? ` — ${color.name}` : ''}`}
                       aria-pressed={idx === activeIdx}
                     >
@@ -402,17 +379,50 @@ export default function ProductDetail({ product, gallery, related, initialColorI
                 })}
               </div>
             )}
+          </div>
+
+          {/* RIGHT — Buy box */}
+          <div className={styles.buyBox}>
+            <div className={styles.desktopHeader}>
+              {/* Badge + meta */}
+              {badge && <div className={styles.heroBadge}>{badge}</div>}
+              <div className={styles.metaRow}>
+                {product.categories?.name && <span className={styles.category}>{product.categories.name}</span>}
+                {genderLabel && <span className={styles.genderPill}>{genderLabel}</span>}
+              </div>
+
+              {/* Title */}
+              <h1 className={styles.title}>{product.title ?? 'Sunglasses'}</h1>
+
+              <hr className={styles.divider} />
+            </div>
+
+            {/* Price */}
+            <div className={styles.priceBlock}>
+              {hasDiscount ? (
+                <div className={styles.priceRow}>
+                  <span className={styles.price}>{formatTND(discountedPrice)}</span>
+                  <span className={styles.originalPrice}>{formatTND(product.price)}</span>
+                  <span className={styles.saveBadge}>{t('product.save')} {formatDiscount(product.discount!)}%</span>
+                </div>
+              ) : (
+                <span className={styles.priceNormal}>{formatTND(product.price)}</span>
+              )}
+              <WhatsAppButton product={product} label={t('product.questionWhatsApp')} />
+            </div>
+
+            {/* Delivery promise, right under the price */}
+            <ul className={styles.promise}>
+              <li className={styles.promiseGold}><Check size={18} strokeWidth={3} aria-hidden /> {t('product.freeDeliveryTunisia')}</li>
+              <li><Check size={18} strokeWidth={3} aria-hidden /> {t('product.cashOnDelivery')}</li>
+            </ul>
+            <p className={styles.arabicLine} lang="ar" dir="rtl">توصيل مجاني لكامل تونس · تخلّص كي توصلك</p>
 
             {/* Color Selector — Mobile Only */}
             {(!hasQuantityBreaks || qty === 1) && safeColorOptions.length > 0 && (
               <div className={`${styles.colorSelector} ${styles.mobileColorSelector}`}>
-                <p className={styles.colorLabel} style={{ textAlign: 'center', marginBottom: '12px', fontSize: '15px' }}>{t('product.color')} <strong>{selectedColors[0]?.name || t('product.chooseColor')}</strong></p>
-                <div className={`${styles.colorList} ${hasShake ? styles.shake : ''}`} style={{ justifyContent: 'center', position: 'relative' }}>
-                  {hasShake && (
-                    <div className={styles.colorTooltip}>
-                      {t('product.chooseColorError')}
-                    </div>
-                  )}
+                <p className={styles.colorLabel} >{t('product.color')} <strong>{selectedColors[0]?.name || t('product.chooseColor')}</strong></p>
+                <div className={`${styles.colorList}`}>
                   {safeColorOptions.map(co => (
                     <button
                       key={co.id}
@@ -427,49 +437,6 @@ export default function ProductDetail({ product, gallery, related, initialColorI
                 </div>
               </div>
             )}
-          </div>
-
-          {/* RIGHT — Buy box */}
-          <div className={styles.buyBox}>
-            <div className={styles.desktopHeader}>
-              {/* Badge + meta */}
-              {product.badge && (
-                <div className={styles.heroBadge}>{product.badge}</div>
-              )}
-              <div className={styles.metaRow}>
-                {product.categories?.name && <span className={styles.category}>{product.categories.name}</span>}
-                {product.gender && <span className={styles.genderPill}>{genderLabel[product.gender]}</span>}
-              </div>
-
-              {/* Title */}
-              <h1 className={styles.title}>{product.title ?? 'Sunglasses'}</h1>
-
-              {/* Rating */}
-              {product.rating != null && (
-                <div className={styles.ratingRow}>
-                  <Stars rating={product.rating} />
-                  <span className={styles.ratingNum}>{Number(product.rating || 0).toFixed(1)}</span>
-                  {product.review_count != null && (
-                    <span className={styles.reviewCount}>({product.review_count.toLocaleString('fr-FR')} {t('product.reviews')})</span>
-                  )}
-                </div>
-              )}
-
-              <hr className={styles.divider} />
-            </div>
-
-            {/* Price */}
-            <div className={styles.priceBlock}>
-              {hasDiscount ? (
-                <div className={styles.priceRow}>
-                  <span className={styles.price}>{formatTND(discountedPrice)}</span>
-                  <span className={styles.originalPrice}>{formatTND(product.price)}</span>
-                  <span className={styles.saveBadge}>{t('product.save')} {product.discount}%</span>
-                </div>
-              ) : (
-                <span className={styles.priceNormal}>{formatTND(product.price)}</span>
-              )}
-            </div>
 
             <hr className={styles.divider} />
 
@@ -567,12 +534,7 @@ export default function ProductDetail({ product, gallery, related, initialColorI
             {(!hasQuantityBreaks || qty === 1) && safeColorOptions.length > 0 && (
               <div className={`${styles.colorSelector} ${styles.desktopColorSelector}`}>
                 <p className={styles.colorLabel}>{t('product.color')} <strong>{selectedColors[0]?.name || t('product.chooseColor')}</strong></p>
-                <div className={`${styles.colorList} ${hasShake ? styles.shake : ''}`} style={{ position: 'relative' }}>
-                  {hasShake && (
-                    <div className={styles.colorTooltip}>
-                      {t('product.chooseColorError')}
-                    </div>
-                  )}
+                <div className={`${styles.colorList}`}>
                   {safeColorOptions.map(co => (
                     <button
                       key={co.id}
@@ -597,7 +559,7 @@ export default function ProductDetail({ product, gallery, related, initialColorI
                     <Minus size={14} />
                   </button>
                   <span className={styles.qtyValue}>{qty}</span>
-                  <button className={styles.qtyBtn} disabled={adding} onClick={() => setQty(q => product.allow_unlimited_stock ? q + 1 : Math.min(product.stock ?? 1, q + 1))}>
+                  <button className={styles.qtyBtn} disabled={adding} onClick={() => setQty(q => Math.min(getMaxQuantity(product, safeColorOptions), q + 1))}>
                     <Plus size={14} />
                   </button>
                 </div>
@@ -665,7 +627,7 @@ export default function ProductDetail({ product, gallery, related, initialColorI
               <div className={styles.trustItem}>
                 <ShieldCheck size={16} className={styles.trustIcon} />
                 <div>
-                  <p className={styles.trustTitle}>{t('product.securePayment')}</p>
+                  <p className={styles.trustTitle}>{t('product.cashOnDelivery')}</p>
                   <p className={styles.trustSub}>{t('product.homeDelivery')}</p>
                 </div>
               </div>
@@ -674,28 +636,20 @@ export default function ProductDetail({ product, gallery, related, initialColorI
         </div>
 
         {/* ══════════ PRODUCT HIGHLIGHTS STRIP ══════════ */}
-        <div className={styles.highlightStrip}>
-          <div className={styles.highlightItem}>
-            <div className={styles.highlightIcon}><Sun size={22} /></div>
-            <p className={styles.highlightLabel}>{t('product.uv400')}</p>
+        {/* Only features confirmed for this product in admin. */}
+        {confirmedFeatures.length > 0 && (
+          <div className={styles.highlightStrip}>
+            {confirmedFeatures.map(feature => {
+              const Icon = FEATURE_ICONS[feature];
+              return (
+                <div key={feature} className={styles.highlightItem}>
+                  <div className={styles.highlightIcon}><Icon size={22} /></div>
+                  <p className={styles.highlightLabel}>{t(`product.${feature}`)}</p>
+                </div>
+              );
+            })}
           </div>
-          <div className={styles.highlightItem}>
-            <div className={styles.highlightIcon}><Eye size={22} /></div>
-            <p className={styles.highlightLabel}>{t('product.polarized')}</p>
-          </div>
-          <div className={styles.highlightItem}>
-            <div className={styles.highlightIcon}><Zap size={22} /></div>
-            <p className={styles.highlightLabel}>{t('product.antiGlare')}</p>
-          </div>
-          <div className={styles.highlightItem}>
-            <div className={styles.highlightIcon}><ShieldCheck size={22} /></div>
-            <p className={styles.highlightLabel}>{t('product.antiScratch')}</p>
-          </div>
-          <div className={styles.highlightItem}>
-            <div className={styles.highlightIcon}><Truck size={22} /></div>
-            <p className={styles.highlightLabel}>{t('product.freeDelivery')}</p>
-          </div>
-        </div>
+        )}
 
         {/* ══════════ DESCRIPTION + SPECS ══════════ */}
         {(product.description || specEntries.length > 0) && (
@@ -739,33 +693,17 @@ export default function ProductDetail({ product, gallery, related, initialColorI
         {/* ══════════ MOBILE STICKY BOTTOM CTA ══════════ */}
         {/* Hidden on desktop (CSS), replaces actions on mobile */}
         <div className={styles.mobileCta}>
-          <div className={styles.mobilePriceBlock}>
-            <span className={styles.mobilePriceLabel}>Prix</span>
-            {selectedColorNames.length > 0 && <span className={styles.mobileColorName}>{selectedColorNames.join(' · ')}</span>}
-            {hasDiscount ? (
-              <>
-                <span className={styles.mobilePriceVal}>{formatTND(discountedPrice)}</span>
-                <span className={styles.mobileOrigPrice}>{formatTND(product.price)}</span>
-              </>
-            ) : (
-              <span className={styles.mobilePriceValNormal}>{formatTND(product.price)}</span>
-            )}
-          </div>
           <button
             className={styles.mobileBuyBtn}
             onClick={handleBuyNow}
             disabled={!canPurchase || adding}
           >
-            {selectedColors[0] && (
-              <div style={{
-                width: 14, height: 14, borderRadius: '50%',
-                background: selectedColors[0].hex2 ? `linear-gradient(135deg, ${selectedColors[0].hex1} 50%, ${selectedColors[0].hex2} 50%)` : selectedColors[0].hex1,
-                border: '1px solid rgba(255,255,255,0.4)',
-                marginRight: '2px'
-              }} />
-            )}
-            <ShoppingBag size={16} />
-            {canPurchase ? t('product.buyNow') : t('product.outOfStock')}
+            {canPurchase ? (
+              <>
+                <span>{t('product.order')} · {t('product.cashOnDelivery')}</span>
+                <span className={styles.mobileBuyArabic} lang="ar" dir="rtl">اطلب توّا وخلّص كي توصلك</span>
+              </>
+            ) : t('product.outOfStock')}
           </button>
         </div>
 

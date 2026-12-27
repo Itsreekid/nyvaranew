@@ -97,4 +97,12 @@
 @media (max-width: 900px) {
   .content { grid-template-columns: 1fr; }
   .summaryPanel { position: static; }
+  .desktopOnly { display: none; } /* phones get CheckoutSummary above the form */
+}
+
+@media (max-width: 600px) {
+  .page { padding: 20px 0 48px; }
+  .inner { padding: 0 12px; }
+  .header { margin-bottom: 16px; }
+  .items { padding: 16px; }
 }

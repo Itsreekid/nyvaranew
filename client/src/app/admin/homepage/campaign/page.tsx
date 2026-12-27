@@ -136,7 +136,7 @@ export default function CampaignPage() {
             </div>
             <div>
               <label className={labelCls} htmlFor="pack-badge">Badge</label>
-              <input id="pack-badge" className={field} maxLength={40} placeholder="Nouveau · Édition limitée" value={campaign.pack.badge} onChange={e => setPack({ badge: e.target.value })} />
+              <input id="pack-badge" className={field} maxLength={40} placeholder="Nouveau" value={campaign.pack.badge} onChange={e => setPack({ badge: e.target.value })} />
             </div>
             <div>
               <label className={labelCls} htmlFor="pack-nav">Lien du menu</label>

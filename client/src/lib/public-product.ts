@@ -8,6 +8,7 @@ export const PUBLIC_PRODUCT_FIELDS = [
   'specs', 'rating', 'review_count', 'image_url', 'created_at', 'category_id', 'gender', 'brand',
   'google_product_category', 'color_options', 'quantity_breaks', 'is_active', 'allow_unlimited_stock',
   'frame_shape', 'style_vibe', 'optical_fit', 'ideal_faces', 'categories',
+  'confirmed_features', 'first_image_url',
 ] as const;
 
 /** Extra fields returned only to authenticated admins (product management). */

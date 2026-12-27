@@ -1,5 +1,7 @@
 ﻿'use client';
 
+import { prepareImage } from '@/lib/prepare-image';
+
 type PresignResponse = {
   uploadUrl: string;
   publicUrl: string;
@@ -9,14 +11,14 @@ type PresignResponse = {
 type UploadFolder = 'products' | 'gallery' | 'colors';
 
 /**
- * Upload an image file directly to Cloudflare R2.
- * No compression, no conversion â€” just upload the file as-is.
+ * Upload a photo to Cloudflare R2. It is first cropped, resized and compressed in the browser
+ * (see prepare-image.ts), so a raw phone photo can be sent as it is.
  */
 export async function uploadImageToR2(
-  file: File,
+  original: File,
   folder: UploadFolder = 'products', requireSquare: boolean = true
 ): Promise<string> {
-  if (requireSquare) { await validateSquareImage(file); }
+  const file = await prepareImage(original, requireSquare);
 
   const fileName = `${Date.now()}_${crypto.randomUUID()}.${getExtension(file)}`;
 
@@ -46,38 +48,6 @@ export async function uploadImageToR2(
   }
 
   return publicUrl;
-}
-
-async function validateSquareImage(file: File): Promise<void> {
-  const dimensions = await loadImageDimensions(file);
-
-  if (dimensions.width !== dimensions.height) {
-    throw new Error('Image must be square (1:1 ratio)');
-  }
-}
-
-function loadImageDimensions(file: File): Promise<{ width: number; height: number }> {
-  return new Promise((resolve, reject) => {
-    const objectUrl = URL.createObjectURL(file);
-    const image = new Image();
-
-    const cleanup = () => {
-      URL.revokeObjectURL(objectUrl);
-    };
-
-    image.onload = () => {
-      const { naturalWidth, naturalHeight } = image;
-      cleanup();
-      resolve({ width: naturalWidth, height: naturalHeight });
-    };
-
-    image.onerror = () => {
-      cleanup();
-      reject(new Error('Unable to read image dimensions'));
-    };
-
-    image.src = objectUrl;
-  });
 }
 
 function getExtension(file: File): string {
