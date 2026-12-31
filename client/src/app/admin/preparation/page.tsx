@@ -5,7 +5,7 @@ import Image from "next/image";
 import type { OrderWithItems } from "../orders/page";
 import { showAdminSuccess } from '@/lib/admin-success';
 import { showAdminError } from '@/lib/admin-error';
-import { ChevronDown, ChevronRight, X, ZoomIn } from 'lucide-react';
+import { ChevronDown, ChevronRight, Trash2, X, ZoomIn } from 'lucide-react';
 
 type Urgency = 'new' | 'standard' | 'urgent';
 
@@ -36,6 +36,7 @@ export default function StockPreparationPage() {
   const [enlargedImage, setEnlargedImage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
 
   useEffect(() => {
     fetchOrders();
@@ -229,6 +230,34 @@ export default function StockPreparationPage() {
     }
   };
 
+  // Removed orders are archived, never erased: sales figures and customer history stay correct,
+  // and the order can be restored from Commandes > Archives. Nothing is sent to Cosmos.
+  const handleRemove = async (ids: string[]) => {
+    if (ids.length === 0 || isSubmitting || isRemoving) return;
+    const name = ids.length === 1 ? orders.find(o => o.id === ids[0])?.customer_name : null;
+    if (!confirm(`Supprimer ${name ? `la commande de ${name}` : `${ids.length} commande(s)`} de la préparation ?\n\nRien ne sera envoyé à Cosmos. Vous pourrez la retrouver dans Commandes > Archives.`)) return;
+
+    setIsRemoving(true);
+    try {
+      const response = await fetch('/api/orders', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids, archived: true }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || 'La suppression a échoué.');
+      }
+      setOrders(prev => prev.filter(o => !ids.includes(o.id)));
+      setSelectedIds(prev => new Set([...prev].filter(id => !ids.includes(id))));
+      showAdminSuccess(`${ids.length} commande(s) supprimée(s) de la préparation.`);
+    } catch (error) {
+      showAdminError(error instanceof Error ? error.message : 'La suppression a échoué.');
+    } finally {
+      setIsRemoving(false);
+    }
+  };
+
   if (isLoading) {
     return <div className="p-4 md:p-8 text-gray-500 animate-pulse">Chargement des produits à préparer...</div>;
   }
@@ -274,16 +303,24 @@ export default function StockPreparationPage() {
         <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
           <button
             onClick={fetchOrders}
-            disabled={isSubmitting}
-            className="w-full sm:w-auto justify-center px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium shadow-sm hover:bg-gray-200 transition-all flex items-center gap-2 disabled:opacity-50"
+            disabled={isSubmitting || isRemoving}
+            className="w-full sm:w-auto whitespace-nowrap justify-center px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium shadow-sm hover:bg-gray-200 transition-all flex items-center gap-2 disabled:opacity-50"
           >
             Actualiser
           </button>
 
           <button
+            onClick={() => handleRemove([...selectedIds])}
+            disabled={selectedIds.size === 0 || isSubmitting || isRemoving}
+            className="w-full sm:w-auto whitespace-nowrap justify-center px-4 py-2.5 bg-white text-red-600 border border-red-200 rounded-lg font-medium shadow-sm hover:bg-red-50 transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Trash2 size={16} /> {isRemoving ? 'Suppression...' : `Supprimer (${selectedIds.size})`}
+          </button>
+
+          <button
             onClick={handleDispatch}
-            disabled={selectedIds.size === 0 || isSubmitting}
-            className="w-full sm:w-auto justify-center px-5 py-2.5 bg-green-600 text-white rounded-lg font-medium shadow-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-green-700 transition-all flex items-center gap-2"
+            disabled={selectedIds.size === 0 || isSubmitting || isRemoving}
+            className="w-full sm:w-auto whitespace-nowrap justify-center px-5 py-2.5 bg-green-600 text-white rounded-lg font-medium shadow-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-green-700 transition-all flex items-center gap-2"
           >
             {isSubmitting ? (
               "Envoi en cours..."
@@ -410,6 +447,7 @@ export default function StockPreparationPage() {
                                   <th className="pb-2">Client</th>
                                   <th className="pb-2">Date Commande</th>
                                   <th className="pb-2 text-right pr-4">Quantité</th>
+                                  <th className="pb-2 w-12"><span className="sr-only">Supprimer</span></th>
                                 </tr>
                               </thead>
                               <tbody className="divide-y divide-gray-200/60">
@@ -480,6 +518,18 @@ export default function StockPreparationPage() {
                                         </div>
                                       </td>
                                       <td className="py-3 text-right pr-4 font-bold text-gray-900">{item.quantity}</td>
+                                      <td className="py-3 pr-2 text-center">
+                                        <button
+                                          type="button"
+                                          title="Supprimer de la préparation"
+                                          aria-label={`Supprimer la commande de ${item.customerName ?? 'ce client'}`}
+                                          disabled={isSubmitting || isRemoving}
+                                          onClick={() => handleRemove([item.orderId])}
+                                          className="p-2 rounded-md text-red-600 hover:bg-red-100 transition-colors disabled:opacity-50"
+                                        >
+                                          <Trash2 size={16} />
+                                        </button>
+                                      </td>
                                     </tr>
                                   );
                                 })}
@@ -610,8 +660,19 @@ export default function StockPreparationPage() {
                                     </div>
                                     <div className="text-xs text-gray-500 mt-0.5">{item.phone}</div>
                                   </div>
-                                  <div className="text-sm font-bold text-gray-900 whitespace-nowrap bg-white px-2 py-1 rounded border border-gray-200 shadow-sm">
-                                    Qté: {item.quantity}
+                                  <div className="flex items-center gap-1">
+                                    <div className="text-sm font-bold text-gray-900 whitespace-nowrap bg-white px-2 py-1 rounded border border-gray-200 shadow-sm">
+                                      Qté: {item.quantity}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      aria-label={`Supprimer la commande de ${item.customerName ?? 'ce client'}`}
+                                      disabled={isSubmitting || isRemoving}
+                                      onClick={() => handleRemove([item.orderId])}
+                                      className="p-3 rounded-md text-red-600 hover:bg-red-100 transition-colors disabled:opacity-50"
+                                    >
+                                      <Trash2 size={18} />
+                                    </button>
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-2 mt-2 bg-white p-2 rounded border border-gray-100">

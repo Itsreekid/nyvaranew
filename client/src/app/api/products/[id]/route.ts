@@ -66,6 +66,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const b = await req.json();
     const morphology = normalizeMorphology(b);
     const saveDisplay = await prepareProductDisplay(b);
+    // No stock number given: not counted, never sold out. The stored number is left alone.
 
     const embedding = await generateProductEmbedding(b);
     const embeddingStr = embedding ? JSON.stringify(embedding) : null;
@@ -73,7 +74,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const rows = await sql`
       UPDATE products SET
         title = ${b.title}, price = ${b.price}, final_price = ${b.final_price ?? null},
-        cost_price = ${b.cost_price ?? null}, stock = ${b.stock ?? 0},
+        cost_price = ${b.cost_price ?? null}, stock = ${b.stock ?? sql`stock`},
         discount = ${b.discount ?? null}, description = ${b.description ?? null},
         image_url = ${b.image_url ?? null}, gender = ${b.gender ?? 'unisex'},
         category_id = ${b.category_id ?? null}, badge = ${b.badge ?? null},
@@ -83,7 +84,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         color_options = ${b.color_options ? JSON.stringify(b.color_options) : null},
         quantity_breaks = ${b.quantity_breaks ? JSON.stringify(b.quantity_breaks) : null},
         is_active = ${b.is_active ?? true},
-        allow_unlimited_stock = ${b.allow_unlimited_stock ?? false},
+        allow_unlimited_stock = ${b.allow_unlimited_stock ?? b.stock == null},
         frame_shape = ${'frame_shape' in b ? (b.frame_shape === MORPHOLOGY_NOT_SPECIFIED ? b.frame_shape : morphology.frame_shape) : sql`frame_shape`},
         style_vibe = ${'style_vibe' in b ? (b.style_vibe === MORPHOLOGY_NOT_SPECIFIED ? b.style_vibe : morphology.style_vibe) : sql`style_vibe`},
         optical_fit = ${'optical_fit' in b ? (b.optical_fit === MORPHOLOGY_NOT_SPECIFIED ? b.optical_fit : morphology.optical_fit) : sql`optical_fit`},

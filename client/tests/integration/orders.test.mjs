@@ -147,3 +147,21 @@ test('Cosmos operations: anonymous callers never reach Cosmos; staff can dispatc
   await api('/api/cosmos/orders?barcode=' + encodeURIComponent('A&page=99'), { cookie });
   assert.match((await mockRequests())[1].url, /barcode=A%26page%3D99$/);
 });
+
+test('removing an order from preparation archives it: hidden there, kept in archives, restorable, never sent to Cosmos', async () => {
+  await resetMock();
+  const { id } = (await checkout([{ product_id: IDS.p1, quantity: 1, selected_color: { id: 'black' } }])).json.data;
+  await db`UPDATE orders SET call_status = 'confirmed' WHERE id = ${id}`;
+  const { cookie } = await sessionCookie(USERS.employee.username);
+  const listed = async archived => (await api(`/api/orders?status=confirmed&pageSize=100&archived=${archived}`, { cookie })).json.data.some(o => o.id === id);
+  const archive = archived => api('/api/orders', { method: 'PATCH', cookie, body: { ids: [id], archived } });
+  assert.equal(await listed(false), true);
+  assert.equal((await archive(true)).status, 200);
+  assert.deepEqual([await listed(false), await listed(true)], [false, true]);
+  const [row] = await db`SELECT call_status, cosmos_barcode, (SELECT count(*)::int FROM order_items WHERE order_id = o.id) AS items FROM orders o WHERE id = ${id}`;
+  assert.deepEqual({ ...row }, { call_status: 'confirmed', cosmos_barcode: null, items: 1 });
+  assert.equal((await api('/api/orders', { method: 'PATCH', body: { ids: [id], archived: false } })).status, 401, 'staff only');
+  assert.equal((await archive(false)).status, 200);
+  assert.equal(await listed(false), true);
+  assert.deepEqual(await mockRequests(), []);
+});

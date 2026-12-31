@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   if (topIds.length < TRENDING_LIMIT) {
     try {
       const newest = await sql`
-        SELECT id FROM products WHERE stock > 0
+        SELECT id FROM products WHERE stock > 0 OR allow_unlimited_stock IS TRUE
         ORDER BY created_at DESC LIMIT ${TRENDING_LIMIT}`;
       for (const p of newest as any[]) {
         if (!topIds.includes(p.id)) topIds.push(p.id);

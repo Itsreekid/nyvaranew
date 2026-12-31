@@ -31,15 +31,15 @@ export async function GET() {
 
     const productIds = Object.keys(aggregated);
     const products = await sql`
-      SELECT id, title, image_url, stock, custom_label_0
-      FROM products WHERE id = ANY(${productIds}::uuid[]) AND stock > 0`;
+      SELECT id, title, image_url, stock, allow_unlimited_stock, custom_label_0
+      FROM products WHERE id = ANY(${productIds}::uuid[]) AND (stock > 0 OR allow_unlimited_stock IS TRUE)`;
 
     const ranked = (products as any[])
       .map(p => {
         const agg = aggregated[p.id] ?? { views: 0, carts: 0, orders: 0 };
         const trending_score = agg.orders * 5 + agg.carts * 2 + agg.views * 0.5;
         return { product_id: p.id, title: p.title, image_url: p.image_url,
-          stock: p.stock, custom_label_0: p.custom_label_0,
+          stock: p.stock, allow_unlimited_stock: p.allow_unlimited_stock, custom_label_0: p.custom_label_0,
           views_7d: agg.views, carts_7d: agg.carts, orders_7d: agg.orders, trending_score };
       })
       .sort((a, b) => b.trending_score - a.trending_score);

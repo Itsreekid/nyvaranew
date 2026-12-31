@@ -50,6 +50,7 @@ export async function POST(request: NextRequest) {
     const morphology = normalizeMorphology({ frame_shape, style_vibe, optical_fit, ideal_faces });
 
     const saveDisplay = await prepareProductDisplay(body);
+    // No stock number given: the product is not counted and never sells out.
 
     // Generate vector embedding
     const embedding = await generateProductEmbedding(body);
@@ -70,7 +71,7 @@ export async function POST(request: NextRequest) {
          ${specs ? JSON.stringify(specs) : null},
          ${color_options ? JSON.stringify(color_options) : null},
          ${quantity_breaks ? JSON.stringify(quantity_breaks) : null},
-         ${is_active ?? true}, ${allow_unlimited_stock ?? false},
+         ${is_active ?? true}, ${allow_unlimited_stock ?? stock == null},
          ${frame_shape === MORPHOLOGY_NOT_SPECIFIED ? frame_shape : morphology.frame_shape},
          ${style_vibe === MORPHOLOGY_NOT_SPECIFIED ? style_vibe : morphology.style_vibe},
          ${optical_fit === MORPHOLOGY_NOT_SPECIFIED ? optical_fit : morphology.optical_fit},

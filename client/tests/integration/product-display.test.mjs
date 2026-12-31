@@ -13,7 +13,7 @@ const [{ id }] = await db`
 const extra = [];
 
 after(async () => {
-  await db`DELETE FROM order_items WHERE product_id = ${id}`;
+  await db`DELETE FROM order_items WHERE product_id = ANY(${[id, ...extra]}::uuid[])`;
   await db`DELETE FROM products WHERE id = ANY(${[id, ...extra]}::uuid[])`;
   await db.end();
 });
@@ -74,6 +74,40 @@ test('admin saves confirmed features and the first photo without touching price,
   const main = html.match(/<img[^>]*fetchPriority="high"[^>]*>/i)?.[0] ?? '';
   assert.match(main, /worn\.webp/, 'the chosen photo is the first one shown');
   assert.match(html.replace(/<script[\s\S]*?<\/script>/g, ''), /Anti-Rayures/);
+});
+
+test('no stock number: never sold out, orders do not count; a number: each order counts it down to sold out', async () => {
+  const { cookie } = await sessionCookie(USERS.admin.username);
+  const base = { title: 'Stock Default', price: 80 };
+  const save = async (body, pid) => {
+    const res = await api(pid ? `/api/products/${pid}` : '/api/products', { method: pid ? 'PATCH' : 'POST', cookie, body: { ...base, ...body } });
+    assert.ok(res.status < 300, res.text);
+    if (!pid) extra.push(res.json.data.id);
+    return res.json.data;
+  };
+  const buy = (pid, quantity) => api('/api/orders', { method: 'POST',
+    body: { ...customer, phone: randomPhone(), items: [{ product_id: pid, quantity }] } });
+  const row = async pid => (await db`SELECT stock, allow_unlimited_stock FROM products WHERE id = ${pid}`)[0];
+
+  const free = await save({ stock: null });
+  assert.equal(free.allow_unlimited_stock, true);
+  for (let i = 0; i < 3; i++) assert.equal((await buy(free.id, 2)).status, 201);
+  assert.deepEqual({ ...await row(free.id) }, { stock: 0, allow_unlimited_stock: true });
+  assert.doesNotMatch((await api(`/shop/${free.id}`)).text.split('Vous aimerez aussi')[0].replace(/<script[\s\S]*?<\/script>/g, ''), />Rupture de stock</);
+
+  const counted = await save({ stock: 2 });
+  assert.equal(counted.allow_unlimited_stock, false);
+  assert.equal((await buy(counted.id, 1)).status, 201);
+  assert.equal((await row(counted.id)).stock, 1);
+  assert.equal((await buy(counted.id, 1)).status, 201);
+  assert.equal((await buy(counted.id, 1)).status, 409, 'sold out at 0');
+
+  await save({ stock: null }, counted.id);
+  assert.equal((await buy(counted.id, 1)).status, 201, 'clearing the number puts it back on sale');
+  await save({ stock: 4 }, free.id);
+  assert.equal((await buy(free.id, 1)).status, 201);
+  assert.deepEqual({ ...await row(free.id) }, { stock: 3, allow_unlimited_stock: false });
+  assert.equal((await save({ stock: 0 })).allow_unlimited_stock, false, 'an explicit 0 stays sold out');
 });
 
 test('before the migration runs, the shop works and the admin gets a clear message', async () => {

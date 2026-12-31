@@ -117,7 +117,7 @@ export default function TrendingPage() {
     if (products.length === 0 || tagging) return;
 
     const allInStockIds = products
-      .filter(p => (p.stock ?? 0) > 0)
+      .filter(p => p.allow_unlimited_stock || (p.stock ?? 0) > 0)
       .map(p => p.product_id);
 
     if (allInStockIds.length === 0) {
@@ -360,7 +360,7 @@ export default function TrendingPage() {
                 const globalRank = products.findIndex(p => p.product_id === product.product_id) + 1;
                 const isTop3 = globalRank <= 3;
                 const isTagged = product.custom_label_0 === 'trending';
-                const stockNum = product.stock ?? 0;
+                const stockNum = product.allow_unlimited_stock ? Infinity : product.stock ?? 0;
                 const scorePercent = Math.round((product.trending_score / maxScore) * 100);
 
                 return (
@@ -435,7 +435,7 @@ export default function TrendingPage() {
                     {/* Stock */}
                     <td>
                       <span className={`${styles.stockBadge} ${stockNum <= 5 ? styles.stockBadgeLow : ''}`}>
-                        {stockNum}
+                        {product.allow_unlimited_stock ? 'Illimité' : stockNum}
                       </span>
                     </td>
 

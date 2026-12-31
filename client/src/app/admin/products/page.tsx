@@ -7,6 +7,7 @@ import { uploadImageToR2 } from '@/lib/r2-upload';
 import { FACE_LABELS, FIT_LABELS, FRAME_LABELS, MORPHOLOGY_NOT_SPECIFIED, STYLE_LABELS, normalizeMorphology } from '@/lib/morphology';
 import type { Product, Category, ColorOption, QuantityBreak } from '@/types';
 import { getTranslation } from '@/locales/dictionary';
+import { getProductColors, isProductOutOfStock } from '@/lib/product-availability';
 import { isOpticalFrame, PRODUCT_FEATURES, readFeatures } from '@/lib/product-display';
 import Button from '@/components/ui/Button';
 import Toggle from '@/components/ui/Toggle';
@@ -38,7 +39,6 @@ type FormState = {
   rating: string;
   review_count: string;
   is_active: boolean;
-  allow_unlimited_stock: boolean;
   frame_shape: string;
   style_vibe: string;
   optical_fit: string;
@@ -48,13 +48,22 @@ type FormState = {
 };
 
 const emptyForm: FormState = {
-  title: '', price: '', cost_price: '', stock: '0', discount: '', final_price: '',
+  title: '', price: '', cost_price: '', stock: '', discount: '', final_price: '',
   description: '', image_url: '', gender: 'unisex', category_id: '',
   badge: '', features: '', rating: '', review_count: '',
-  is_active: true, allow_unlimited_stock: false,
+  is_active: true,
   frame_shape: '', style_vibe: '', optical_fit: '', ideal_faces: [],
   confirmed_features: [], first_image_url: '',
 };
+
+/** Same rule as the shop: colors switched on keep a product on sale even when the counter is 0. */
+function stockLabel(p: Product) {
+  const colors = getProductColors(p.color_options);
+  const soldOut = isProductOutOfStock({ ...p, is_active: true }, colors);
+  if (soldOut) return { soldOut, text: colors.length > 0 ? 'Rupture · coloris désactivés' : 'Rupture' };
+  if (p.allow_unlimited_stock) return { soldOut, text: 'Stock illimité' };
+  return { soldOut, text: (p.stock ?? 0) > 0 ? `${p.stock} en stock` : 'En vente · compteur à 0' };
+}
 
 interface SpecRow { key: string; value: string; }
 
@@ -193,7 +202,7 @@ export default function AdminProductsPage({ searchParams }: {
       title:        p.title        ?? '',
       price:        p.price        != null ? String(p.price)       : '',
       cost_price:   p.cost_price   != null ? String(p.cost_price)  : '',
-      stock:        p.stock        != null ? String(p.stock)       : '0',
+      stock:        p.allow_unlimited_stock ? '' : String(p.stock ?? 0),
       discount:     p.discount     != null ? String(p.discount)    : '',
       final_price:  p.price != null && p.discount != null && p.discount > 0
         ? String(Math.round(p.price * (1 - p.discount / 100)))
@@ -207,7 +216,6 @@ export default function AdminProductsPage({ searchParams }: {
       rating:       p.rating       != null ? String(p.rating)      : '',
       review_count: p.review_count != null ? String(p.review_count): '',
       is_active:    p.is_active ?? true,
-      allow_unlimited_stock: p.allow_unlimited_stock ?? false,
       frame_shape:  morphology.frame_shape ?? '',
       style_vibe:   morphology.style_vibe ?? '',
       optical_fit:  morphology.optical_fit ?? '',
@@ -257,12 +265,15 @@ export default function AdminProductsPage({ searchParams }: {
       discountPercentage = Math.round(((price - finalPrice) / price) * 100);
     }
 
+    // No number: never sold out. A number: every order counts it down.
+    const stock = Number.isNaN(parseInt(formData.stock, 10)) ? null : parseInt(formData.stock, 10);
+
     const payload = {
       title:        formData.title,
       price:        price,
       final_price:  finalPrice > 0 ? finalPrice : null,
       cost_price:   formData.cost_price   ? parseFloat(formData.cost_price)   : null,
-      stock:        parseInt(formData.stock, 10) || 0,
+      stock,
       discount:     discountPercentage,
       description:  formData.description,
       image_url:    formData.image_url,
@@ -276,7 +287,7 @@ export default function AdminProductsPage({ searchParams }: {
       color_options: colorOptions.length > 0 ? colorOptions : null,
       quantity_breaks: quantityBreaks.length > 0 ? quantityBreaks : null,
       is_active:    formData.is_active,
-      allow_unlimited_stock: formData.allow_unlimited_stock,
+      allow_unlimited_stock: stock === null,
       frame_shape:  formData.frame_shape || (manualMorphology.current.has('frame_shape') ? MORPHOLOGY_NOT_SPECIFIED : undefined),
       style_vibe:   formData.style_vibe || (manualMorphology.current.has('style_vibe') ? MORPHOLOGY_NOT_SPECIFIED : undefined),
       optical_fit:  formData.optical_fit || (manualMorphology.current.has('optical_fit') ? MORPHOLOGY_NOT_SPECIFIED : undefined),
@@ -446,7 +457,7 @@ export default function AdminProductsPage({ searchParams }: {
           setFormData(prev => {
             const next = { ...prev };
             if (d.name_suggestions?.[0]) { next.title = d.name_suggestions[0]; filled.add('title'); }
-            if (d.stock_initial != null) { next.stock = String(d.stock_initial); filled.add('stock'); }
+            // Stock is never AI-filled: a number starts the countdown, so only the admin enters it.
             if (d.gender && ['unisex', 'homme', 'femme'].includes(d.gender)) { next.gender = d.gender; filled.add('gender'); }
             // Badges, ratings and review counts are never AI-generated (fabricated claims).
             if (d.highlights_bullets) { next.features = d.highlights_bullets; filled.add('features'); }
@@ -696,9 +707,7 @@ export default function AdminProductsPage({ searchParams }: {
                     </td>
                     <td className="px-4 py-2 font-medium text-gray-900">{p.title}</td>
                     <td className="px-4 py-2">
-                      {p.stock != null && p.stock > 0
-                        ? <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700">{p.stock} en stock</span>
-                        : <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700">Rupture</span>}
+                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${stockLabel(p).soldOut ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>{stockLabel(p).text}</span>
                     </td>
                     <td className="px-4 py-2 text-right font-medium text-gray-900">{Number(p.final_price ?? p.price ?? 0).toFixed(3)} TND</td>
                     <td className="px-4 py-2 text-right text-gray-500">
@@ -762,9 +771,7 @@ export default function AdminProductsPage({ searchParams }: {
                 
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex gap-2">
-                    {p.stock != null && p.stock > 0
-                        ? <span className="px-2 py-1 rounded text-xs font-medium bg-green-50 text-green-700">{p.stock} en stock</span>
-                        : <span className="px-2 py-1 rounded text-xs font-medium bg-red-50 text-red-700">Rupture</span>}
+                    <span className={`px-2 py-1 rounded text-xs font-medium ${stockLabel(p).soldOut ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>{stockLabel(p).text}</span>
                   </div>
                   <div className="flex gap-2">
                     <button className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors" onClick={() => openEditModal(p)}>
@@ -872,8 +879,8 @@ export default function AdminProductsPage({ searchParams }: {
 
           <div className={styles.priceRow}>
             <div className={styles.inputGroup}>
-              <label>Stock</label>
-              <input type="number" step="1" className={styles.input} value={formData.stock} onChange={set('stock')} />
+              <label htmlFor="product-stock">Stock (optionnel)</label>
+              <input id="product-stock" type="number" step="1" min="0" className={styles.input} placeholder="Vide = illimité" value={formData.stock} onChange={set('stock')} />
             </div>
             <div className={styles.inputGroup}>
               <label>Genre</label>
@@ -901,12 +908,19 @@ export default function AdminProductsPage({ searchParams }: {
               checked={formData.is_active}
               onChange={(checked) => setFormData(prev => ({ ...prev, is_active: checked }))}
             />
-            <Toggle 
-              label="Stock illimité (ignorer le compteur)"
-              checked={formData.allow_unlimited_stock}
-              onChange={(checked) => setFormData(prev => ({ ...prev, allow_unlimited_stock: checked }))}
-            />
           </div>
+
+          {parseInt(formData.stock, 10) <= 0 && colorOptions.length === 0 && (
+            <p role="alert" style={{ color: 'var(--color-error)', margin: '0 0 1rem' }}>
+              Stock à 0 et aucun coloris : ce produit s&apos;affichera « Rupture de stock » dès l&apos;enregistrement.
+              Videz le champ Stock pour ne jamais être en rupture, ou indiquez un nombre.
+            </p>
+          )}
+          {colorOptions.length > 0 && colorOptions.every(color => color.isAvailable === false) && (
+            <p role="alert" style={{ color: 'var(--color-error)', margin: '0 0 1rem' }}>
+              Tous les coloris sont inactifs : ce produit s&apos;affichera « Rupture de stock ». Réactivez au moins un coloris.
+            </p>
+          )}
 
           {/* Main image */}
           <div className={styles.inputGroup}>

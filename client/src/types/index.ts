@@ -140,6 +140,7 @@ export interface TrendingProduct {
   title: string | null;
   image_url: string | null;
   stock: number | null;
+  allow_unlimited_stock?: boolean | null;
   custom_label_0: string | null;
   views_7d: number;
   carts_7d: number;

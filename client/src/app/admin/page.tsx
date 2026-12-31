@@ -350,7 +350,7 @@ function Dashboard({ data: d, setDirty }: { data: Report; setDirty: (dirty: bool
           <h3>Stock actuel · 6 priorités</h3>
           {d.stock?.map((p, i) => (
             <Row key={i} label={p.title}>
-              {p.stock <= 0 ? 'Rupture' : p.stock + ' en stock'}
+              {p.stock <= 0 ? 'Compteur à 0' : p.stock + ' en stock'}
             </Row>
           )) ?? <p>Aucun produit à 5 unités ou moins.</p>}
           <Link href="/admin/products">Gérer le stock →</Link>
